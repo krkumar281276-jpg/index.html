@@ -1,0 +1,2396 @@
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f2942" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ASHA ERP" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <title>ASHA VENTURES PVT. LTD. | Mobile ERP & QR Inventory</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load QR Code Generator (qrcodejs) & Mobile Camera Scanner (html5-qrcode) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#0f2942',
+              dark: '#091b2c',
+              light: '#193d61',
+            },
+            steel: {
+              DEFAULT: '#2b5c8f',
+              light: '#3a72ad',
+            },
+            ral9002: '#f4f4f0',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f4f4f0;
+      color: #0f2942;
+    }
+
+    /* Subtle Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #e8e6de; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    /* Nav Tab Active */
+    .nav-active {
+      background-color: #2b5c8f;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Toast Animation */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-show { animation: slideUpFade 0.25s ease-out forwards; }
+
+    /* Print Styles for A4 Documents */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-modal-overlay {
+        position: static !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+      #print-modal-card {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .print-bg-navy {
+        background-color: #0f2942 !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .print-bg-steel {
+        background-color: #2b5c8f !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .print-bg-ral {
+        background-color: #f4f4f0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .qr-sticker-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 6mm !important;
+      }
+      .qr-sticker-card {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        border: 1px dashed #64748b !important;
+      }
+    }
+
+    /* Mobile App Safe Area & Bottom Padding */
+    @media (max-width: 768px) {
+      body {
+        padding-bottom: 76px;
+      }
+      .touch-btn {
+        min-height: 44px;
+      }
+    }
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER (Hidden in Print) -->
+  <header class="no-print bg-navy text-white border-b-4 border-steel sticky top-0 z-30 shadow-md">
+    <div class="max-w-[1600px] mx-auto px-4 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-white text-navy flex items-center justify-center font-extrabold text-lg shrink-0 border-2 border-steel">
+          AV
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">ASHA VENTURES PVT. LTD.</h1>
+            <span id="sync-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 border border-white/20">
+              <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span id="sync-label">Local Mode</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-tight">
+            B5/25, Bhumi World Industrial Park, Bhiwandi, Thane Dist., Maharashtra, India - 421302
+          </p>
+        </div>
+      </div>
+
+      <!-- Global Quick Actions -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <!-- Desktop/Top Scan QR Button -->
+        <button onclick="openQRScannerModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+          Scan QR
+        </button>
+
+        <!-- Role Switcher -->
+        <button onclick="openRoleModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span>Role: <strong id="current-role-label">Owner / Admin</strong></span>
+        </button>
+
+        <!-- Export Backup JSON -->
+        <button onclick="exportBackupJSON()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-steel hover:bg-steel-light text-white shadow-sm transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Export Backup (JSON)
+        </button>
+
+        <!-- Import Backup JSON -->
+        <label class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition flex items-center gap-1 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Import Backup
+          <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+        </label>
+
+        <!-- Load Demo Data -->
+        <button onclick="loadDemoData()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-navy-dark shadow-sm transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Demo Data
+        </button>
+
+        <button onclick="openClearConfirmModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-red-600/80 text-white border border-white/20 transition">
+          Clear
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Bar (7 Integrated Modules) -->
+    <div class="bg-navy-dark border-t border-white/10">
+      <div class="max-w-[1600px] mx-auto px-3 py-1.5 flex gap-1.5 overflow-x-auto" id="main-nav">
+        <button data-tab="sales" onclick="switchTab('sales')" class="nav-btn nav-active px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5">
+          <span>1. Sales & Quote</span>
+        </button>
+        <button data-tab="oa" onclick="switchTab('oa')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>2. Order Acceptance</span>
+          <span id="badge-oa" class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px]">0</span>
+        </button>
+        <button data-tab="bom" onclick="switchTab('bom')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>3. Factory BOM</span>
+          <span id="badge-bom" class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px]">0</span>
+        </button>
+        <button data-tab="inventory" onclick="switchTab('inventory')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>4. Inventory</span>
+          <span id="badge-low-stock" class="px-1.5 py-0.2 rounded-full bg-red-500 text-white text-[10px] hidden">0</span>
+        </button>
+        <button data-tab="qrlabels" onclick="switchTab('qrlabels')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>QR Labels</span>
+        </button>
+        <button data-tab="vendors" onclick="switchTab('vendors')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>5. Vendor POs</span>
+          <span id="badge-po" class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px]">0</span>
+        </button>
+        <button data-tab="billing" onclick="switchTab('billing')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>6. Billing (Invoices)</span>
+          <span id="badge-inv" class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px]">0</span>
+        </button>
+        <button data-tab="payments" onclick="switchTab('payments')" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:bg-white/10 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>7. Payments & Ledger</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- DASHBOARD KPI BAR (Hidden in Print) -->
+  <section class="no-print max-w-[1600px] w-full mx-auto px-4 pt-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Sales Orders</div>
+          <div id="kpi-sales-total" class="text-lg sm:text-xl font-extrabold text-navy mt-0.5">₹0</div>
+          <div id="kpi-sales-count" class="text-[11px] text-slate-500">0 Order Acceptances</div>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-navy/10 text-navy flex items-center justify-center font-bold">SO</div>
+      </div>
+      <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Receivables (Invoices)</div>
+          <div id="kpi-receivables" class="text-lg sm:text-xl font-extrabold text-emerald-700 mt-0.5">₹0</div>
+          <div id="kpi-inv-pending" class="text-[11px] text-slate-500">0 Unpaid/Partial</div>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">₹↓</div>
+      </div>
+      <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Payables (Vendor POs)</div>
+          <div id="kpi-payables" class="text-lg sm:text-xl font-extrabold text-amber-700 mt-0.5">₹0</div>
+          <div id="kpi-po-pending" class="text-[11px] text-slate-500">0 Pending POs</div>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold">₹↑</div>
+      </div>
+      <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Low Stock Alerts</div>
+          <div id="kpi-low-stock" class="text-lg sm:text-xl font-extrabold text-red-600 mt-0.5">0 Items</div>
+          <div class="text-[11px] text-slate-500">Below reorder level</div>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center font-bold">!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT WORKSPACE (Hidden in Print when modal is open) -->
+  <main class="no-print max-w-[1600px] w-full mx-auto px-4 py-4 flex-1">
+
+    <!-- ================================================================ -->
+    <!-- MODULE 1: SALES & QUOTE GENERATOR                                -->
+    <!-- ================================================================ -->
+    <div id="tab-sales" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left: Builder -->
+      <div class="lg:col-span-7 space-y-4">
+        <!-- Customer Form -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
+            <h2 class="text-sm font-bold text-navy">Quote & Customer Details</h2>
+            <div class="flex gap-2">
+              <button onclick="resetQuoteForm()" class="text-xs font-semibold text-slate-600 hover:text-navy px-2 py-1 rounded border border-slate-200 bg-white">New Quote</button>
+            </div>
+          </div>
+          <div class="p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Quote Number</label>
+              <input id="q-no" type="text" value="AVQ-2026-001" oninput="renderQuotePreview()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-semibold focus:outline-none focus:ring-2 focus:ring-steel/30" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Quote Date</label>
+              <input id="q-date" type="date" oninput="renderQuotePreview()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-steel/30" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Valid Until</label>
+              <input id="q-valid" type="date" oninput="renderQuotePreview()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-steel/30" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-600 mb-1">Customer / Company Name</label>
+              <input id="q-company" type="text" placeholder="e.g. Shree Cold Storage Pvt. Ltd." oninput="renderQuotePreview()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-steel/30" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Customer GSTIN</label>
+              <input id="q-gstin" type="text" placeholder="27AAAAA0000A1Z5" oninput="renderQuotePreview()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 uppercase focus:outline-none focus:ring-2 focus:ring-steel/30" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Contact Person</label>
+              <input id="q-contact" type="text" placeholder="e.g. Rajesh Patil" oninput="renderQuotePreview()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-steel/30" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Phone / WhatsApp</label>
+              <input id="q-phone" type="tel" placeholder="9820012345" oninput="renderQuotePreview()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-steel/30" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Site / Address</label>
+              <input id="q-address" type="text" placeholder="Navi Mumbai / Pune" oninput="renderQuotePreview()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-steel/30" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Product Catalog (26 Items) -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h2 class="text-sm font-bold text-navy">Price List Catalog (26 Standard Items)</h2>
+            <input id="cat-search" type="text" placeholder="Search flashing or size..." oninput="renderCatalog()" class="px-2.5 py-1 text-xs rounded-lg border border-slate-300 bg-white w-full sm:w-52 focus:outline-none focus:ring-2 focus:ring-steel/30" />
+          </div>
+          <div id="cat-tabs" class="px-3 py-2 border-b border-slate-100 flex gap-1.5 overflow-x-auto"></div>
+          <div id="cat-list" class="max-h-64 overflow-y-auto divide-y divide-slate-100"></div>
+        </div>
+
+        <!-- Line Items Editor -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
+            <h2 class="text-sm font-bold text-navy">Quote Line Items (<span id="q-items-count">0</span>)</h2>
+            <button onclick="addCustomQuoteItem()" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-steel/10 text-steel hover:bg-steel hover:text-white transition">+ Custom Item</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                  <th class="py-2 px-3">Item / Size</th>
+                  <th class="py-2 px-2 w-20 text-center">Qty</th>
+                  <th class="py-2 px-2 w-20 text-center">Unit</th>
+                  <th class="py-2 px-2 w-24 text-right">Rate (₹)</th>
+                  <th class="py-2 px-3 w-24 text-right">Amount</th>
+                  <th class="py-2 px-2 w-8"></th>
+                </tr>
+              </thead>
+              <tbody id="q-items-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+            <div id="q-items-empty" class="py-6 text-center text-xs text-slate-400">Add items from the catalog above.</div>
+          </div>
+
+          <!-- Tax & Discount Bar -->
+          <div class="bg-slate-50 border-t border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 font-semibold text-navy cursor-pointer">
+                <input id="q-gst-enable" type="checkbox" checked onchange="renderQuotePreview()" class="rounded text-steel" />
+                GST 18%
+              </label>
+              <label class="inline-flex items-center gap-1 cursor-pointer">
+                <input type="radio" name="q-gst-mode" value="intra" checked onchange="renderQuotePreview()" class="text-steel" />
+                <span>CGST 9% + SGST 9%</span>
+              </label>
+              <label class="inline-flex items-center gap-1 cursor-pointer">
+                <input type="radio" name="q-gst-mode" value="inter" onchange="renderQuotePreview()" class="text-steel" />
+                <span>IGST 18%</span>
+              </label>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-semibold text-slate-600">Freight (₹):</span>
+              <input id="q-freight" type="number" min="0" value="0" oninput="renderQuotePreview()" class="w-24 px-2 py-1 rounded border border-slate-300 bg-white text-right" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live Preview + Action Buttons -->
+      <div class="lg:col-span-5 space-y-3 lg:sticky lg:top-28">
+        <!-- Action Strip -->
+        <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm flex flex-wrap gap-2">
+          <button onclick="saveQuote()" class="flex-1 min-w-[100px] px-3 py-2 rounded-lg text-xs font-bold bg-steel text-white hover:bg-navy transition">Save Quote</button>
+          <button onclick="openConvertToOAModal()" class="flex-1 min-w-[150px] px-3 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 transition">Convert to Order (OA)</button>
+          <button onclick="copyWhatsAppQuote()" class="px-3 py-2 rounded-lg text-xs font-bold bg-slate-100 text-navy hover:bg-slate-200 transition">Copy WA</button>
+          <button onclick="sendWhatsAppQuote()" class="px-3 py-2 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition">Send WA</button>
+          <button onclick="printCurrentQuote()" class="px-3 py-2 rounded-lg text-xs font-bold bg-navy text-white hover:bg-navy-dark transition">Print / PDF</button>
+        </div>
+
+        <!-- Mini Live A4 Preview -->
+        <div id="quote-live-preview" class="bg-white rounded-xl border border-slate-200 shadow-md overflow-hidden text-xs"></div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- MODULE 2: ORDER ACCEPTANCE (OA)                                  -->
+    <!-- ================================================================ -->
+    <div id="tab-oa" class="tab-panel hidden space-y-5">
+      <!-- Saved Quotes Ready to Convert -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+          <h2 class="text-sm font-bold text-navy">Saved Quotes (Pending PO Receipt)</h2>
+          <span class="text-[11px] text-slate-500">Click "Post Order Receipt" to generate Order Acceptance</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50/70 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th class="py-2.5 px-4">Quote No</th>
+                <th class="py-2.5 px-3">Date</th>
+                <th class="py-2.5 px-3">Customer</th>
+                <th class="py-2.5 px-3 text-center">Items</th>
+                <th class="py-2.5 px-3 text-right">Grand Total</th>
+                <th class="py-2.5 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="saved-quotes-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+          <div id="saved-quotes-empty" class="py-6 text-center text-xs text-slate-400">No saved quotes yet. Create and save a quote in Tab 1.</div>
+        </div>
+      </div>
+
+      <!-- Order Acceptances (Confirmed Sales Orders) -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+          <h2 class="text-sm font-bold text-navy">Confirmed Order Acceptances (Sales Orders)</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50/70 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th class="py-2.5 px-4">OA No</th>
+                <th class="py-2.5 px-3">Customer PO</th>
+                <th class="py-2.5 px-3">Customer</th>
+                <th class="py-2.5 px-3">Delivery Commit</th>
+                <th class="py-2.5 px-3 text-right">Order Value</th>
+                <th class="py-2.5 px-3 text-center">Status</th>
+                <th class="py-2.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="oa-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+          <div id="oa-empty" class="py-6 text-center text-xs text-slate-400">No Order Acceptances yet. Convert a quote above.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- MODULE 3: FACTORY BOM (BILL OF MATERIALS)                        -->
+    <!-- ================================================================ -->
+    <div id="tab-bom" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-navy">Factory Bill of Materials (BOM) — Amada AE 2510NT & RG M2 1003</h2>
+            <p class="text-[11px] text-slate-500">Auto-calculated raw material weight (Developed Width × Length × Thickness × Density) & fasteners</p>
+          </div>
+        </div>
+        <div id="bom-list" class="p-4 space-y-4"></div>
+        <div id="bom-empty" class="py-10 text-center text-xs text-slate-400">
+          No BOMs generated yet. Go to <strong>2. Order Acceptance</strong> and click <strong>Gen BOM</strong> on any confirmed order.
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- MODULE 4: INVENTORY MANAGEMENT                                   -->
+    <!-- ================================================================ -->
+    <div id="tab-inventory" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-navy">Raw Material Inventory</h2>
+            <p class="text-[11px] text-slate-500">Track coils, sheets & fasteners with automatic low-stock alerts</p>
+          </div>
+          <button onclick="openStockAdjustModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-steel text-white hover:bg-navy transition">
+            + Stock In / Out Adjustment
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50/70 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th class="py-2.5 px-4">SKU</th>
+                <th class="py-2.5 px-3">Material Description</th>
+                <th class="py-2.5 px-3 text-right">Current Stock</th>
+                <th class="py-2.5 px-3 text-right">Reorder Level</th>
+                <th class="py-2.5 px-3 text-center">Unit</th>
+                <th class="py-2.5 px-3 text-right">Unit Rate (₹)</th>
+                <th class="py-2.5 px-3 text-center">Status</th>
+                <th class="py-2.5 px-4 text-right">Quick Adjust</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Stock Log -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5">
+          <h3 class="text-xs font-bold text-navy uppercase tracking-wider">Recent Stock Movement Log</h3>
+        </div>
+        <div class="overflow-x-auto max-h-56 overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <tbody id="stock-log-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+          <div id="stock-log-empty" class="py-4 text-center text-xs text-slate-400">No stock movements recorded yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- MODULE 5: VENDOR ORDERING (PURCHASE ORDERS)                      -->
+    <!-- ================================================================ -->
+    <div id="tab-vendors" class="tab-panel hidden space-y-5">
+      <!-- Vendor Directory -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+          <h2 class="text-sm font-bold text-navy">Vendor Directory</h2>
+          <button onclick="openAddVendorModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-steel/10 text-steel hover:bg-steel hover:text-white transition">+ Add Vendor</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50/70 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th class="py-2 px-4">Vendor Name</th>
+                <th class="py-2 px-3">GSTIN</th>
+                <th class="py-2 px-3">Phone</th>
+                <th class="py-2 px-3">Material Supplied</th>
+              </tr>
+            </thead>
+            <tbody id="vendor-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Purchase Orders -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+          <h2 class="text-sm font-bold text-navy">Purchase Orders (PO) & GRN</h2>
+          <button onclick="openCreatePOModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-navy text-white hover:bg-navy-dark transition">+ Create Vendor PO</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50/70 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th class="py-2.5 px-4">PO No</th>
+                <th class="py-2.5 px-3">Date</th>
+                <th class="py-2.5 px-3">Vendor</th>
+                <th class="py-2.5 px-3">Items</th>
+                <th class="py-2.5 px-3 text-right">PO Value</th>
+                <th class="py-2.5 px-3 text-center">GRN Status</th>
+                <th class="py-2.5 px-3 text-center">Payment</th>
+                <th class="py-2.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="po-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+          <div id="po-empty" class="py-6 text-center text-xs text-slate-400">No Purchase Orders yet. Create one manually or from a BOM shortfall.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- MODULE 6: BILLING (TAX INVOICES)                                 -->
+    <!-- ================================================================ -->
+    <div id="tab-billing" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-navy">GST Tax Invoices</h2>
+            <p class="text-[11px] text-slate-500">Generated directly from Order Acceptances with automatic HSN & GST calculation</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50/70 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th class="py-2.5 px-4">Invoice No</th>
+                <th class="py-2.5 px-3">Date</th>
+                <th class="py-2.5 px-3">OA / PO Ref</th>
+                <th class="py-2.5 px-3">Customer</th>
+                <th class="py-2.5 px-3 text-right">Grand Total</th>
+                <th class="py-2.5 px-3 text-right">Paid</th>
+                <th class="py-2.5 px-3 text-right">Balance</th>
+                <th class="py-2.5 px-3 text-center">Status</th>
+                <th class="py-2.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="invoice-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+          <div id="invoice-empty" class="py-8 text-center text-xs text-slate-400">
+            No Tax Invoices generated yet. Go to <strong>2. Order Acceptance</strong> and click <strong>Create Inv</strong>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- MODULE 7: PAYMENTS & RECEIPTS (LEDGER)                           -->
+    <!-- ================================================================ -->
+    <div id="tab-payments" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex gap-2">
+            <button id="pay-tab-cust" onclick="switchPayTab('customer')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-navy text-white transition">Customer Payment Receipts</button>
+            <button id="pay-tab-vend" onclick="switchPayTab('vendor')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Vendor Payments</button>
+          </div>
+          <button onclick="openRecordPaymentModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 transition">+ Record Payment</button>
+        </div>
+
+        <!-- Customer Receipts Table -->
+        <div id="pay-panel-customer" class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50/70 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th class="py-2.5 px-4">Receipt Date</th>
+                <th class="py-2.5 px-3">Invoice No</th>
+                <th class="py-2.5 px-3">Customer</th>
+                <th class="py-2.5 px-3">Mode</th>
+                <th class="py-2.5 px-3">Ref / UTR No</th>
+                <th class="py-2.5 px-3">Notes</th>
+                <th class="py-2.5 px-4 text-right">Amount (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="cust-pay-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+          <div id="cust-pay-empty" class="py-6 text-center text-xs text-slate-400">No customer payment receipts recorded yet.</div>
+        </div>
+
+        <!-- Vendor Payments Table -->
+        <div id="pay-panel-vendor" class="hidden overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50/70 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th class="py-2.5 px-4">Payment Date</th>
+                <th class="py-2.5 px-3">PO No</th>
+                <th class="py-2.5 px-3">Vendor</th>
+                <th class="py-2.5 px-3">Mode</th>
+                <th class="py-2.5 px-3">Ref / UTR No</th>
+                <th class="py-2.5 px-3">Notes</th>
+                <th class="py-2.5 px-4 text-right">Amount (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="vend-pay-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+          <div id="vend-pay-empty" class="py-6 text-center text-xs text-slate-400">No vendor payments recorded yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- MODULE 8: QR LABELS & PRINTABLE STICKER SHEET                    -->
+    <!-- ================================================================ -->
+    <div id="tab-qrlabels" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-navy">QR Code Labels — Part Numbers & Rack Stickers</h2>
+            <p class="text-[11px] text-slate-500">Print A4 sticker sheets for Bhiwandi factory racks, PUF panel flashing bundles & raw material shelves</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="qr-filter-group" onchange="renderQRLabelsTab()" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white">
+              <option value="all">All Products & Raw Materials</option>
+              <option value="products">All 26 Flashing & Suspension Products</option>
+              <option value="inventory">Raw Material Inventory SKUs</option>
+            </select>
+            <button onclick="openQRScannerModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 transition flex items-center gap-1">
+              <span>Scan QR</span>
+            </button>
+            <button onclick="printQRStickerSheet()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-navy text-white hover:bg-navy-dark transition flex items-center gap-1">
+              <span>Print A4 Sticker Sheet</span>
+            </button>
+          </div>
+        </div>
+        <div id="qr-labels-grid" class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MOBILE FIXED BOTTOM NAVIGATION BAR (Visible only on <= 768px) -->
+  <nav class="no-print md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] z-40 safe-bottom">
+    <div class="grid grid-cols-5 items-center h-16 px-1">
+      <button onclick="switchTab('sales')" data-mob-tab="sales" class="mob-nav-btn flex flex-col items-center justify-center py-1 text-slate-500 hover:text-navy transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">Quote</span>
+      </button>
+      <button onclick="switchTab('oa')" data-mob-tab="oa" class="mob-nav-btn flex flex-col items-center justify-center py-1 text-slate-500 hover:text-navy transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">Orders</span>
+      </button>
+      <!-- Center Highlighted QR Scanner Button -->
+      <div class="flex items-center justify-center -mt-5">
+        <button onclick="openQRScannerModal()" class="w-14 h-14 rounded-full bg-emerald-600 text-white shadow-lg border-4 border-white flex flex-col items-center justify-center active:scale-95 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+        </button>
+      </div>
+      <button onclick="switchTab('inventory')" data-mob-tab="inventory" class="mob-nav-btn flex flex-col items-center justify-center py-1 text-slate-500 hover:text-navy transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">Stock</span>
+      </button>
+      <button onclick="openMobileMoreDrawer()" class="flex flex-col items-center justify-center py-1 text-slate-500 hover:text-navy transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span class="text-[10px] font-semibold mt-0.5">More</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MOBILE "MORE" MENU DRAWER -->
+  <div id="mobile-drawer-overlay" class="no-print fixed inset-0 bg-slate-900/60 z-50 hidden items-end" onclick="closeMobileMoreDrawer(event)">
+    <div class="bg-white w-full rounded-t-2xl p-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto safe-bottom" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-navy">ASHA VENTURES ERP</h3>
+          <p class="text-[11px] text-slate-500">All Modules & Quick Actions</p>
+        </div>
+        <button onclick="closeMobileMoreDrawer()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">&times;</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <button onclick="switchTab('bom'); closeMobileMoreDrawer();" class="touch-btn p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-navy text-left">3. Factory BOM</button>
+        <button onclick="switchTab('vendors'); closeMobileMoreDrawer();" class="touch-btn p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-navy text-left">5. Vendor PO / GRN</button>
+        <button onclick="switchTab('billing'); closeMobileMoreDrawer();" class="touch-btn p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-navy text-left">6. Billing (Invoices)</button>
+        <button onclick="switchTab('payments'); closeMobileMoreDrawer();" class="touch-btn p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-navy text-left">7. Payments Ledger</button>
+        <button onclick="switchTab('qrlabels'); closeMobileMoreDrawer();" class="touch-btn p-3 rounded-xl bg-emerald-50 border border-emerald-200 font-bold text-emerald-800 text-left">QR Labels & Print</button>
+        <button onclick="openRoleModal(); closeMobileMoreDrawer();" class="touch-btn p-3 rounded-xl bg-navy/5 border border-navy/20 font-bold text-navy text-left">Switch Role</button>
+      </div>
+      <div class="flex gap-2 pt-2 border-t border-slate-100">
+        <button onclick="exportBackupJSON(); closeMobileMoreDrawer();" class="flex-1 touch-btn py-2.5 rounded-xl bg-steel text-white text-xs font-bold">Export JSON</button>
+        <button onclick="loadDemoData(); closeMobileMoreDrawer();" class="flex-1 touch-btn py-2.5 rounded-xl bg-amber-500 text-navy text-xs font-bold">Demo Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE CAMERA QR SCANNER MODAL -->
+  <div id="qr-scanner-overlay" class="no-print fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="bg-navy text-white px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+          <h3 class="text-sm font-bold">Scan Part QR Code</h3>
+        </div>
+        <button onclick="closeQRScannerModal()" class="text-slate-300 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-4">
+        <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-900 min-h-[240px]"></div>
+        <div id="qr-scan-status" class="text-center text-xs text-slate-500">Point your rear camera at any ASHA VENTURES QR sticker.</div>
+        <div class="border-t border-slate-100 pt-3">
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Manual Part No. Fallback</label>
+          <div class="flex gap-2">
+            <input id="qr-manual-input" type="text" placeholder="e.g. AV-PPGI-100-OL or PPGI-0.5" class="flex-1 px-3 py-2 text-xs rounded-lg border border-slate-300 uppercase focus:outline-none focus:ring-2 focus:ring-steel/40" />
+            <button onclick="handleManualQRLookup()" class="px-3.5 py-2 rounded-lg bg-navy text-white text-xs font-bold hover:bg-navy-dark">Lookup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENERIC FORM MODAL (Hidden in Print) -->
+  <div id="form-modal-overlay" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+      <div class="bg-navy text-white px-4 py-3 flex items-center justify-between">
+        <h3 id="form-modal-title" class="text-sm font-bold">Modal Title</h3>
+        <button onclick="closeFormModal()" class="text-slate-300 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div id="form-modal-body" class="p-4 text-xs space-y-3 max-h-[80vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- PRINTABLE A4 DOCUMENT MODAL -->
+  <div id="print-modal-overlay" class="fixed inset-0 bg-slate-900/70 z-50 hidden overflow-y-auto p-4 sm:p-6">
+    <div id="print-modal-card" class="max-w-3xl mx-auto bg-white rounded-xl shadow-2xl overflow-hidden">
+      <!-- Print Modal Toolbar (Hidden in Print) -->
+      <div class="no-print bg-navy-dark text-white px-4 py-2.5 flex items-center justify-between">
+        <span id="print-modal-label" class="text-xs font-bold">A4 Print Preview</span>
+        <div class="flex gap-2">
+          <button onclick="window.print()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-steel hover:bg-steel-light text-white transition">Print / Save PDF</button>
+          <button onclick="closePrintModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-white transition">Close</button>
+        </div>
+      </div>
+      <!-- A4 Printable Content -->
+      <div id="print-modal-content" class="bg-white"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="no-print fixed bottom-6 left-1/2 -translate-x-1/2 bg-navy text-white px-4 py-2.5 rounded-lg shadow-xl text-xs font-semibold hidden z-50 border border-steel"></div>
+
+  <script>
+    // =========================================================================
+    // 1. MASTER PRICE CATALOG (26 EXACT ITEMS + AUTO PART NUMBERS)
+    // =========================================================================
+    const PRODUCT_CATALOG = [
+      // 60mm PPGI
+      { id: 'ppgi-60-1', partNo: 'AV-PPGI-60-IL', category: '60mm PPGI', group: '60mm PUF Panel PPGI', name: 'Inner Flashing', size: '50x50x0.5mm', price: 110, unit: 'RMT', matKey: 'PPGI-0.5', devWidthMm: 120, hsn: '7308' },
+      { id: 'ppgi-60-2', partNo: 'AV-PPGI-60-OL', category: '60mm PPGI', group: '60mm PUF Panel PPGI', name: 'Outer Flashing', size: '50x80x0.5mm', price: 125, unit: 'RMT', matKey: 'PPGI-0.5', devWidthMm: 150, hsn: '7308' },
+      { id: 'ppgi-60-3', partNo: 'AV-PPGI-60-U', category: '60mm PPGI', group: '60mm PUF Panel PPGI', name: 'U Profile', size: '40x62x40mm', price: 120, unit: 'RMT', matKey: 'PPGI-0.5', devWidthMm: 162, hsn: '7308' },
+      // 100mm PPGI
+      { id: 'ppgi-100-4', partNo: 'AV-PPGI-100-IL', category: '100mm PPGI', group: '100mm PUF Panel PPGI', name: 'Inner Flashing', size: '50x50x0.5mm', price: 110, unit: 'RMT', matKey: 'PPGI-0.5', devWidthMm: 120, hsn: '7308' },
+      { id: 'ppgi-100-5', partNo: 'AV-PPGI-100-OL', category: '100mm PPGI', group: '100mm PUF Panel PPGI', name: 'Outer Flashing', size: '50x120x0.5mm', price: 170, unit: 'RMT', matKey: 'PPGI-0.5', devWidthMm: 190, hsn: '7308' },
+      { id: 'ppgi-100-6', partNo: 'AV-PPGI-100-U', category: '100mm PPGI', group: '100mm PUF Panel PPGI', name: 'U Profile', size: '40x102x40mm', price: 155, unit: 'RMT', matKey: 'PPGI-0.5', devWidthMm: 202, hsn: '7308' },
+      // 120mm PPGI
+      { id: 'ppgi-120-7', partNo: 'AV-PPGI-120-IL', category: '120mm PPGI', group: '120mm PUF Panel PPGI', name: 'Inner Flashing', size: '50x50x0.5mm', price: 110, unit: 'RMT', matKey: 'PPGI-0.5', devWidthMm: 120, hsn: '7308' },
+      { id: 'ppgi-120-8', partNo: 'AV-PPGI-120-OL', category: '120mm PPGI', group: '120mm PUF Panel PPGI', name: 'Outer Flashing', size: '50x150x0.5mm', price: 190, unit: 'RMT', matKey: 'PPGI-0.5', devWidthMm: 220, hsn: '7308' },
+      { id: 'ppgi-120-9', partNo: 'AV-PPGI-120-U', category: '120mm PPGI', group: '120mm PUF Panel PPGI', name: 'U Profile', size: '40x122x40mm', price: 175, unit: 'RMT', matKey: 'PPGI-0.5', devWidthMm: 222, hsn: '7308' },
+      // Ceiling Suspension GI
+      { id: 'gi-ceil-10', partNo: 'AV-GI-TS-20', category: 'Ceiling GI', group: 'Ceiling Suspension GI', name: 'T Suspension', size: '100x50x2mm', price: 925, unit: 'Nos', matKey: 'GI-2.0', devWidthMm: 200, hsn: '7308', isTSusp: true },
+      { id: 'gi-ceil-11', partNo: 'AV-GI-TS-15', category: 'Ceiling GI', group: 'Ceiling Suspension GI', name: 'T Suspension', size: '100x50x1.5mm', price: 695, unit: 'Nos', matKey: 'GI-1.5', devWidthMm: 200, hsn: '7308', isTSusp: true },
+      { id: 'gi-ceil-12', partNo: 'AV-GI-TS-12', category: 'Ceiling GI', group: 'Ceiling Suspension GI', name: 'T Suspension', size: '100x50x1.2mm', price: 560, unit: 'Nos', matKey: 'GI-1.2', devWidthMm: 200, hsn: '7308', isTSusp: true },
+      { id: 'gi-ceil-13', partNo: 'AV-GI-HC-102', category: 'Ceiling GI', group: 'Ceiling Suspension GI', name: 'Hatch Cover', size: '15x10x102mm', price: 130, unit: 'Nos', matKey: 'GI-1.2', devWidthMm: 140, hsn: '7308', isHatch: true },
+      // 60mm SS 0.5mm
+      { id: 'ss-60-1', partNo: 'AV-SS304-60-IL', category: '60mm SS 304', group: '60mm PUF Panel SS 0.5mm', name: 'Inner Flashing', size: '50x50x0.5mm', price: 175, unit: 'RMT', matKey: 'SS-0.5', devWidthMm: 120, hsn: '7308' },
+      { id: 'ss-60-2', partNo: 'AV-SS304-60-OL', category: '60mm SS 304', group: '60mm PUF Panel SS 0.5mm', name: 'Outer Flashing', size: '50x80x0.5mm', price: 210, unit: 'RMT', matKey: 'SS-0.5', devWidthMm: 150, hsn: '7308' },
+      { id: 'ss-60-3', partNo: 'AV-SS304-60-U', category: '60mm SS 304', group: '60mm PUF Panel SS 0.5mm', name: 'U Profile', size: '40x62x40mm', price: 200, unit: 'RMT', matKey: 'SS-0.5', devWidthMm: 162, hsn: '7308' },
+      // 100mm SS 0.5mm
+      { id: 'ss-100-4', partNo: 'AV-SS304-100-IL', category: '100mm SS 304', group: '100mm PUF Panel SS 0.5mm', name: 'Inner Flashing', size: '50x50x0.5mm', price: 175, unit: 'RMT', matKey: 'SS-0.5', devWidthMm: 120, hsn: '7308' },
+      { id: 'ss-100-5', partNo: 'AV-SS304-100-OL', category: '100mm SS 304', group: '100mm PUF Panel SS 0.5mm', name: 'Outer Flashing', size: '50x120x0.5mm', price: 280, unit: 'RMT', matKey: 'SS-0.5', devWidthMm: 190, hsn: '7308' },
+      { id: 'ss-100-6', partNo: 'AV-SS304-100-U', category: '100mm SS 304', group: '100mm PUF Panel SS 0.5mm', name: 'U Profile', size: '40x102x40mm', price: 255, unit: 'RMT', matKey: 'SS-0.5', devWidthMm: 202, hsn: '7308' },
+      // 120mm SS 0.5mm
+      { id: 'ss-120-7', partNo: 'AV-SS304-120-IL', category: '120mm SS 304', group: '120mm PUF Panel SS 0.5mm', name: 'Inner Flashing', size: '50x50x0.5mm', price: 175, unit: 'RMT', matKey: 'SS-0.5', devWidthMm: 120, hsn: '7308' },
+      { id: 'ss-120-8', partNo: 'AV-SS304-120-OL', category: '120mm SS 304', group: '120mm PUF Panel SS 0.5mm', name: 'Outer Flashing', size: '50x150x0.5mm', price: 310, unit: 'RMT', matKey: 'SS-0.5', devWidthMm: 220, hsn: '7308' },
+      { id: 'ss-120-9', partNo: 'AV-SS304-120-U', category: '120mm SS 304', group: '120mm PUF Panel SS 0.5mm', name: 'U Profile', size: '40x122x40mm', price: 280, unit: 'RMT', matKey: 'SS-0.5', devWidthMm: 222, hsn: '7308' },
+      // Ceiling Suspension SS 304
+      { id: 'ss-ceil-10', partNo: 'AV-SS304-TS-20', category: 'Ceiling SS 304', group: 'Ceiling Suspension SS 304', name: 'T Suspension', size: '100x50x2mm', price: 950, unit: 'Nos', matKey: 'SS-2.0', devWidthMm: 200, hsn: '7308', isTSusp: true },
+      { id: 'ss-ceil-11', partNo: 'AV-SS304-TS-15', category: 'Ceiling SS 304', group: 'Ceiling Suspension SS 304', name: 'T Suspension', size: '100x50x1.5mm', price: 715, unit: 'Nos', matKey: 'SS-1.5', devWidthMm: 200, hsn: '7308', isTSusp: true },
+      { id: 'ss-ceil-12', partNo: 'AV-SS304-TS-12', category: 'Ceiling SS 304', group: 'Ceiling Suspension SS 304', name: 'T Suspension', size: '100x50x1.2mm', price: 575, unit: 'Nos', matKey: 'SS-1.2', devWidthMm: 200, hsn: '7308', isTSusp: true },
+      { id: 'ss-ceil-13', partNo: 'AV-SS304-HC-102', category: 'Ceiling SS 304', group: 'Ceiling Suspension SS 304', name: 'Hatch Cover', size: '15x10x102mm', price: 135, unit: 'Nos', matKey: 'SS-1.2', devWidthMm: 140, hsn: '7308', isHatch: true },
+    ];
+
+    const CAT_TABS = ['All', '60mm PPGI', '100mm PPGI', '120mm PPGI', 'Ceiling GI', '60mm SS 304', '100mm SS 304', '120mm SS 304', 'Ceiling SS 304'];
+
+    const DEFAULT_INVENTORY = [
+      { sku: 'PPGI-0.5', name: 'PPGI RAL 9002 Coil/Sheet 0.5mm', stock: 450, reorder: 150, unit: 'kg', rate: 92 },
+      { sku: 'SS-0.5', name: 'SS 304 Sheet 0.5mm (2B Finish)', stock: 180, reorder: 100, unit: 'kg', rate: 215 },
+      { sku: 'GI-2.0', name: 'GI Sheet 2.0mm (14 Gauge)', stock: 120, reorder: 100, unit: 'kg', rate: 78 },
+      { sku: 'GI-1.5', name: 'GI Sheet 1.5mm (16 Gauge)', stock: 160, reorder: 100, unit: 'kg', rate: 78 },
+      { sku: 'GI-1.2', name: 'GI Sheet 1.2mm (18 Gauge)', stock: 200, reorder: 100, unit: 'kg', rate: 80 },
+      { sku: 'SS-2.0', name: 'SS 304 Sheet 2.0mm', stock: 45, reorder: 60, unit: 'kg', rate: 210 },
+      { sku: 'SS-1.5', name: 'SS 304 Sheet 1.5mm', stock: 85, reorder: 60, unit: 'kg', rate: 212 },
+      { sku: 'SS-1.2', name: 'SS 304 Sheet 1.2mm', stock: 95, reorder: 60, unit: 'kg', rate: 215 },
+      { sku: 'RIVET-5.5', name: 'POP Blind Rivets 5.5mm', stock: 2500, reorder: 1000, unit: 'pcs', rate: 1.5 },
+      { sku: 'M10-SET', name: 'M10 Nut & Bolt Sets (GI)', stock: 400, reorder: 200, unit: 'pcs', rate: 12 },
+      { sku: 'GI-CLAMP', name: 'GI Suspension Clamps', stock: 250, reorder: 150, unit: 'pcs', rate: 35 },
+      { sku: 'H-ROD', name: 'Threaded Hanging Rod (M10 x 1m)', stock: 180, reorder: 100, unit: 'pcs', rate: 65 },
+    ];
+
+    const DEFAULT_VENDORS = [
+      { id: 'v1', name: 'Maharashtra Steel & Coils', gstin: '27AABCM1234F1Z2', phone: '9820112233', material: 'PPGI RAL 9002 & GI Sheets' },
+      { id: 'v2', name: 'Apex Stainless Metals', gstin: '27AADCA5678G1Z9', phone: '9819223344', material: 'SS 304 Sheets & Coils' },
+      { id: 'v3', name: 'Bhiwandi Fasteners Hub', gstin: '27AABCB9988H1Z4', phone: '9765445566', material: 'POP Rivets, M10 Bolts, Rods & Clamps' },
+    ];
+
+    // Role definitions & accessible modules
+    const ROLES = {
+      admin: { label: 'Owner / Admin', tabs: ['sales', 'oa', 'bom', 'inventory', 'qrlabels', 'vendors', 'billing', 'payments'], pin: '' },
+      sales: { label: 'Sales', tabs: ['sales', 'oa', 'qrlabels'], pin: '1111' },
+      factory: { label: 'Factory / Store', tabs: ['oa', 'bom', 'inventory', 'qrlabels', 'vendors'], pin: '2222' },
+      accounts: { label: 'Accounts', tabs: ['oa', 'billing', 'payments', 'vendors'], pin: '3333' },
+    };
+
+    let currentRole = 'admin';
+    let db = {
+      quotes: [],
+      oas: [],
+      boms: [],
+      inventory: structuredClone(DEFAULT_INVENTORY),
+      stockLogs: [],
+      vendors: structuredClone(DEFAULT_VENDORS),
+      pos: [],
+      invoices: [],
+      customerPayments: [],
+      vendorPayments: [],
+    };
+
+    let currentQuoteItems = [];
+    let activeCatTab = 'All';
+    let activePayTab = 'customer';
+
+    // Cloud Sync Hooks (injected by Firebase module script if available)
+    window.cloudSyncSave = null;
+
+    // =========================================================================
+    // 2. PERSISTENCE, BACKUP (JSON) & HELPERS
+    // =========================================================================
+    function setSyncStatus(mode, label) {
+      const dot = document.getElementById('sync-dot');
+      const lbl = document.getElementById('sync-label');
+      lbl.textContent = label;
+      dot.className = 'w-1.5 h-1.5 rounded-full ' + (mode === 'cloud' ? 'bg-emerald-400' : 'bg-amber-400');
+    }
+
+    function saveDB() {
+      updateKPIs();
+      if (typeof window.cloudSyncSave === 'function') {
+        window.cloudSyncSave(db);
+      }
+    }
+
+    function exportBackupJSON() {
+      try {
+        const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `asha_ventures_erp_backup_${todayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('ERP backup JSON downloaded!');
+      } catch (err) {
+        showToast('Failed to export backup.');
+      }
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && typeof parsed === 'object') {
+            db = {
+              quotes: Array.isArray(parsed.quotes) ? parsed.quotes : [],
+              oas: Array.isArray(parsed.oas) ? parsed.oas : [],
+              boms: Array.isArray(parsed.boms) ? parsed.boms : [],
+              inventory: Array.isArray(parsed.inventory) ? parsed.inventory : structuredClone(DEFAULT_INVENTORY),
+              stockLogs: Array.isArray(parsed.stockLogs) ? parsed.stockLogs : [],
+              vendors: Array.isArray(parsed.vendors) ? parsed.vendors : structuredClone(DEFAULT_VENDORS),
+              pos: Array.isArray(parsed.pos) ? parsed.pos : [],
+              invoices: Array.isArray(parsed.invoices) ? parsed.invoices : [],
+              customerPayments: Array.isArray(parsed.customerPayments) ? parsed.customerPayments : [],
+              vendorPayments: Array.isArray(parsed.vendorPayments) ? parsed.vendorPayments : [],
+            };
+            saveDB();
+            renderAll();
+            showToast('Backup restored successfully!');
+          } else {
+            showToast('Invalid backup JSON file.');
+          }
+        } catch (err) {
+          showToast('Error reading JSON file.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function openClearConfirmModal() {
+      openFormModal('Clear All ERP Data?', `
+        <p class="text-slate-600">This will clear all quotes, Order Acceptances, BOMs, Purchase Orders, Invoices, and Payment Logs from the current view (and cloud state if synced). Consider downloading an <strong>Export Backup (JSON)</strong> first.</p>
+        <div class="pt-3 flex justify-end gap-2">
+          <button onclick="closeFormModal()" class="px-3 py-1.5 rounded-lg border text-slate-600">Cancel</button>
+          <button onclick="confirmClearAllData()" class="px-4 py-1.5 rounded-lg bg-red-600 text-white font-bold hover:bg-red-700">Yes, Clear All</button>
+        </div>
+      `);
+    }
+
+    function confirmClearAllData() {
+      db = {
+        quotes: [],
+        oas: [],
+        boms: [],
+        inventory: structuredClone(DEFAULT_INVENTORY),
+        stockLogs: [],
+        vendors: structuredClone(DEFAULT_VENDORS),
+        pos: [],
+        invoices: [],
+        customerPayments: [],
+        vendorPayments: [],
+      };
+      saveDB();
+      closeFormModal();
+      renderAll();
+      showToast('All ERP data cleared.');
+    }
+
+    // Role Switcher
+    function openRoleModal() {
+      openFormModal('Switch Department Role', `
+        <p class="text-slate-600 mb-2">Choose a role to focus navigation on that department's modules. Default PINs: Sales <code>1111</code>, Factory <code>2222</code>, Accounts <code>3333</code> (Owner has no PIN).</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${Object.entries(ROLES).map(([key, r]) => `
+            <button onclick="selectRole('${key}')" class="p-3 rounded-lg border text-left transition ${currentRole === key ? 'border-steel bg-steel/10 font-bold text-navy' : 'border-slate-200 hover:border-steel'}">
+              <div class="text-xs font-bold text-navy">${r.label}</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">${r.tabs.length} modules visible</div>
+            </button>
+          `).join('')}
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100">
+          <label class="block font-semibold text-slate-600 mb-1">Optional PIN (leave blank for Owner/Admin)</label>
+          <input id="m-role-pin" type="password" placeholder="Enter role PIN if switching department" class="w-full px-2.5 py-1.5 border rounded-lg" />
+        </div>
+      `);
+    }
+
+    function selectRole(roleKey) {
+      const role = ROLES[roleKey];
+      if (!role) return;
+      const entered = (document.getElementById('m-role-pin')?.value || '').trim();
+      if (role.pin && entered && entered !== role.pin) {
+        showToast('Incorrect PIN for ' + role.label);
+        return;
+      }
+      currentRole = roleKey;
+      document.getElementById('current-role-label').textContent = role.label;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const allowed = role.tabs.includes(btn.dataset.tab);
+        btn.classList.toggle('hidden', !allowed);
+      });
+      switchTab(role.tabs[0]);
+      closeFormModal();
+      showToast(`Switched view to ${role.label}`);
+    }
+
+    function formatINR(n) {
+      return '₹' + (Number(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatDate(d) {
+      if (!d) return '-';
+      const dt = new Date(d + 'T00:00:00');
+      return isNaN(dt) ? d : dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function todayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('toast-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('nav-active', b.dataset.tab === tab);
+        if (b.dataset.tab !== tab) b.classList.add('text-slate-200');
+        else b.classList.remove('text-slate-200');
+      });
+      document.querySelectorAll('.mob-nav-btn').forEach(b => {
+        const isAct = b.dataset.mobTab === tab;
+        b.classList.toggle('text-navy', isAct);
+        b.classList.toggle('text-slate-500', !isAct);
+      });
+      renderAll();
+    }
+
+    function openMobileMoreDrawer() {
+      const el = document.getElementById('mobile-drawer-overlay');
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeMobileMoreDrawer() {
+      const el = document.getElementById('mobile-drawer-overlay');
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function updateKPIs() {
+      const salesTotal = db.oas.reduce((s, o) => s + o.grandTotal, 0);
+      document.getElementById('kpi-sales-total').textContent = '₹' + Math.round(salesTotal).toLocaleString('en-IN');
+      document.getElementById('kpi-sales-count').textContent = `${db.oas.length} Order Acceptance${db.oas.length === 1 ? '' : 's'}`;
+
+      let receivables = 0, unpaidInv = 0;
+      db.invoices.forEach(inv => {
+        const bal = Math.max(0, inv.grandTotal - inv.paid);
+        receivables += bal;
+        if (bal > 0.5) unpaidInv++;
+      });
+      document.getElementById('kpi-receivables').textContent = '₹' + Math.round(receivables).toLocaleString('en-IN');
+      document.getElementById('kpi-inv-pending').textContent = `${unpaidInv} Unpaid / Partial`;
+
+      let payables = 0, pendPO = 0;
+      db.pos.forEach(po => {
+        const bal = Math.max(0, po.total - po.paid);
+        payables += bal;
+        if (po.status !== 'Received' || bal > 0.5) pendPO++;
+      });
+      document.getElementById('kpi-payables').textContent = '₹' + Math.round(payables).toLocaleString('en-IN');
+      document.getElementById('kpi-po-pending').textContent = `${pendPO} Pending POs`;
+
+      const lowStockCount = db.inventory.filter(i => i.stock <= i.reorder).length;
+      document.getElementById('kpi-low-stock').textContent = `${lowStockCount} Item${lowStockCount === 1 ? '' : 's'}`;
+
+      // Nav badges
+      document.getElementById('badge-oa').textContent = db.oas.length;
+      document.getElementById('badge-bom').textContent = db.boms.length;
+      document.getElementById('badge-po').textContent = db.pos.length;
+      document.getElementById('badge-inv').textContent = db.invoices.length;
+      const lsBadge = document.getElementById('badge-low-stock');
+      lsBadge.textContent = lowStockCount;
+      lsBadge.classList.toggle('hidden', lowStockCount === 0);
+    }
+
+    // =========================================================================
+    // 3. DEMO DATA
+    // =========================================================================
+    function loadDemoData() {
+      const today = todayISO();
+      const nextWk = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
+
+      const demoQuote = {
+        id: 'Q-DEMO-1',
+        quoteNo: 'AVQ-2026-101',
+        date: today,
+        validUntil: nextWk,
+        company: 'Sahyadri Cold Chain Solutions',
+        gstin: '27AABCS4411K1Z8',
+        contact: 'Vikram Deshmukh',
+        phone: '9820456789',
+        address: 'Taloja MIDC, Navi Mumbai',
+        gstEnabled: true,
+        gstMode: 'intra',
+        freight: 1500,
+        items: [
+          { prodId: 'ppgi-100-4', description: '100mm PUF Panel PPGI - Inner Flashing', size: '50x50x0.5mm', qty: 60, unit: 'RMT', rate: 110, matKey: 'PPGI-0.5', devWidthMm: 120, hsn: '7308' },
+          { prodId: 'ppgi-100-5', description: '100mm PUF Panel PPGI - Outer Flashing', size: '50x120x0.5mm', qty: 60, unit: 'RMT', rate: 170, matKey: 'PPGI-0.5', devWidthMm: 190, hsn: '7308' },
+          { prodId: 'ppgi-100-6', description: '100mm PUF Panel PPGI - U Profile', size: '40x102x40mm', qty: 40, unit: 'RMT', rate: 155, matKey: 'PPGI-0.5', devWidthMm: 202, hsn: '7308' },
+          { prodId: 'gi-ceil-10', description: 'Ceiling Suspension GI - T Suspension', size: '100x50x2mm', qty: 18, unit: 'Nos', rate: 925, matKey: 'GI-2.0', devWidthMm: 200, hsn: '7308', isTSusp: true },
+        ],
+      };
+      const t = calcQuoteTotals(demoQuote);
+      demoQuote.subtotal = t.subtotal;
+      demoQuote.taxable = t.taxable;
+      demoQuote.gstTotal = t.gstTotal;
+      demoQuote.grandTotal = t.grandTotal;
+
+      db.quotes = [demoQuote];
+      const oa = {
+        id: 'OA-DEMO-1',
+        oaNo: 'AVOA-2026-001',
+        quoteNo: demoQuote.quoteNo,
+        date: today,
+        poNo: 'SCC/PO/26-27/084',
+        poDate: today,
+        deliveryDate: nextWk,
+        paymentTerms: '50% Advance with PO, 50% before dispatch',
+        company: demoQuote.company,
+        gstin: demoQuote.gstin,
+        contact: demoQuote.contact,
+        phone: demoQuote.phone,
+        address: demoQuote.address,
+        gstEnabled: true,
+        gstMode: 'intra',
+        freight: demoQuote.freight,
+        items: demoQuote.items,
+        subtotal: t.subtotal,
+        taxable: t.taxable,
+        gstTotal: t.gstTotal,
+        grandTotal: t.grandTotal,
+        status: 'In Production',
+        bomGenerated: true,
+        invoiced: true,
+      };
+      db.oas = [oa];
+      db.boms = [buildBOMObject(oa)];
+
+      const inv = {
+        id: 'INV-DEMO-1',
+        invNo: 'AVINV-2026-001',
+        date: today,
+        oaNo: oa.oaNo,
+        poNo: oa.poNo,
+        company: oa.company,
+        gstin: oa.gstin,
+        address: oa.address,
+        items: oa.items,
+        gstEnabled: oa.gstEnabled,
+        gstMode: oa.gstMode,
+        freight: oa.freight,
+        subtotal: oa.subtotal,
+        taxable: oa.taxable,
+        gstTotal: oa.gstTotal,
+        grandTotal: oa.grandTotal,
+        paid: 25000,
+      };
+      db.invoices = [inv];
+      db.customerPayments = [
+        { id: 'CP-1', date: today, invId: inv.id, invNo: inv.invNo, company: inv.company, mode: 'NEFT', ref: 'UTR998822110', notes: '50% Advance against PO', amount: 25000 },
+      ];
+      db.pos = [
+        { id: 'PO-DEMO-1', poNo: 'AVPO-2026-001', date: today, vendorId: 'v2', vendorName: 'Apex Stainless Metals', itemsDesc: 'SS 304 Sheet 2.0mm (100 kg)', sku: 'SS-2.0', qty: 100, rate: 210, total: 21000, status: 'Pending GRN', paid: 0 },
+      ];
+
+      saveDB();
+      renderAll();
+      showToast('Demo data loaded across all 7 ERP modules!');
+    }
+
+    // =========================================================================
+    // 4. MODULE 1: SALES & QUOTE GENERATOR
+    // =========================================================================
+    function initQuoteDates() {
+      const today = new Date();
+      const valid = new Date(Date.now() + 15 * 86400000);
+      document.getElementById('q-date').value = today.toISOString().split('T')[0];
+      document.getElementById('q-valid').value = valid.toISOString().split('T')[0];
+    }
+
+    function renderCatTabs() {
+      document.getElementById('cat-tabs').innerHTML = CAT_TABS.map(c => `
+        <button onclick="activeCatTab='${c}'; renderCatTabs(); renderCatalog();"
+          class="px-2.5 py-1 rounded text-[11px] font-semibold border whitespace-nowrap transition ${
+            activeCatTab === c ? 'bg-navy text-white border-navy' : 'bg-white text-slate-600 border-slate-200 hover:border-steel'
+          }">${c}</button>
+      `).join('');
+    }
+
+    function renderCatalog() {
+      const q = (document.getElementById('cat-search').value || '').toLowerCase();
+      const items = PRODUCT_CATALOG.filter(p => {
+        const mCat = activeCatTab === 'All' || p.category === activeCatTab;
+        const mQ = !q || p.name.toLowerCase().includes(q) || p.size.toLowerCase().includes(q) || p.group.toLowerCase().includes(q) || (p.partNo || '').toLowerCase().includes(q);
+        return mCat && mQ;
+      });
+      document.getElementById('cat-list').innerHTML = items.map(p => `
+        <div class="px-4 py-2 flex items-center justify-between gap-2 hover:bg-slate-50">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-navy truncate">${p.name} <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-ral9002 border border-slate-200 ml-1">${p.category}</span></div>
+            <div class="text-[11px] text-slate-500"><span class="font-mono text-steel font-semibold">${p.partNo}</span> · ${p.size}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="text-right">
+              <div class="text-xs font-bold text-navy">₹${p.price}</div>
+              <div class="text-[10px] text-slate-400">/${p.unit}</div>
+            </div>
+            <button onclick="openSingleQRModal('${p.partNo}')" title="Show QR Code" class="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-navy hover:border-steel transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+            </button>
+            <button onclick="addProductToQuote('${p.id}')" class="px-2.5 py-1 rounded-lg bg-steel text-white text-xs font-bold hover:bg-navy transition">+ Add</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addProductToQuote(id) {
+      const p = PRODUCT_CATALOG.find(x => x.id === id);
+      if (!p) return;
+      currentQuoteItems.push({
+        uid: Date.now() + Math.random(),
+        prodId: p.id,
+        description: `${p.group} - ${p.name}`,
+        size: p.size,
+        qty: 10,
+        unit: p.unit,
+        rate: p.price,
+        matKey: p.matKey,
+        devWidthMm: p.devWidthMm,
+        hsn: p.hsn,
+        isTSusp: !!p.isTSusp,
+        isHatch: !!p.isHatch,
+      });
+      renderQuoteItems();
+      renderQuotePreview();
+    }
+
+    function addCustomQuoteItem() {
+      currentQuoteItems.push({
+        uid: Date.now() + Math.random(),
+        prodId: null,
+        description: 'Custom Flashing Profile',
+        size: 'Custom',
+        qty: 1,
+        unit: 'RMT',
+        rate: 0,
+        matKey: 'PPGI-0.5',
+        devWidthMm: 150,
+        hsn: '7308',
+      });
+      renderQuoteItems();
+      renderQuotePreview();
+    }
+
+    function updateQuoteItem(uid, field, val) {
+      const it = currentQuoteItems.find(x => x.uid === uid);
+      if (!it) return;
+      it[field] = (field === 'qty' || field === 'rate') ? (parseFloat(val) || 0) : val;
+      const amtEl = document.getElementById(`q-amt-${uid}`);
+      if (amtEl) amtEl.textContent = formatINR(it.qty * it.rate);
+      renderQuotePreview();
+    }
+
+    function removeQuoteItem(uid) {
+      currentQuoteItems = currentQuoteItems.filter(x => x.uid !== uid);
+      renderQuoteItems();
+      renderQuotePreview();
+    }
+
+    function renderQuoteItems() {
+      document.getElementById('q-items-count').textContent = currentQuoteItems.length;
+      const empty = document.getElementById('q-items-empty');
+      const tbody = document.getElementById('q-items-tbody');
+      if (currentQuoteItems.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      tbody.innerHTML = currentQuoteItems.map(it => `
+        <tr>
+          <td class="py-1.5 px-3">
+            <input type="text" value="${esc(it.description)}" oninput="updateQuoteItem(${it.uid}, 'description', this.value)" class="w-full font-semibold text-navy bg-transparent border-b border-transparent focus:border-steel focus:outline-none" />
+            <input type="text" value="${esc(it.size)}" oninput="updateQuoteItem(${it.uid}, 'size', this.value)" class="w-full text-[11px] text-slate-500 bg-transparent focus:outline-none" />
+          </td>
+          <td class="py-1.5 px-1"><input type="number" min="0" value="${it.qty}" oninput="updateQuoteItem(${it.uid}, 'qty', this.value)" class="w-full px-1 py-1 text-center border border-slate-200 rounded" /></td>
+          <td class="py-1.5 px-1">
+            <select onchange="updateQuoteItem(${it.uid}, 'unit', this.value)" class="w-full px-1 py-1 border border-slate-200 rounded bg-white">
+              <option ${it.unit === 'RMT' ? 'selected' : ''}>RMT</option>
+              <option ${it.unit === 'Nos' ? 'selected' : ''}>Nos</option>
+            </select>
+          </td>
+          <td class="py-1.5 px-1"><input type="number" min="0" value="${it.rate}" oninput="updateQuoteItem(${it.uid}, 'rate', this.value)" class="w-full px-1 py-1 text-right border border-slate-200 rounded" /></td>
+          <td class="py-1.5 px-3 text-right font-bold text-navy whitespace-nowrap" id="q-amt-${it.uid}">${formatINR(it.qty * it.rate)}</td>
+          <td class="py-1.5 px-1 text-center"><button onclick="removeQuoteItem(${it.uid})" class="text-slate-400 hover:text-red-600 font-bold">&times;</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function calcQuoteTotals(qObj) {
+      const subtotal = qObj.items.reduce((s, i) => s + i.qty * i.rate, 0);
+      const freight = Number(qObj.freight) || 0;
+      const taxable = subtotal + freight;
+      const gstTotal = qObj.gstEnabled ? taxable * 0.18 : 0;
+      return { subtotal, freight, taxable, gstTotal, grandTotal: taxable + gstTotal };
+    }
+
+    function getCurrentQuoteObject() {
+      const base = {
+        quoteNo: document.getElementById('q-no').value.trim() || `AVQ-${Date.now()}`,
+        date: document.getElementById('q-date').value || todayISO(),
+        validUntil: document.getElementById('q-valid').value || todayISO(),
+        company: document.getElementById('q-company').value.trim() || 'Customer Name',
+        gstin: document.getElementById('q-gstin').value.trim().toUpperCase(),
+        contact: document.getElementById('q-contact').value.trim(),
+        phone: document.getElementById('q-phone').value.trim(),
+        address: document.getElementById('q-address').value.trim(),
+        gstEnabled: document.getElementById('q-gst-enable').checked,
+        gstMode: document.querySelector('input[name="q-gst-mode"]:checked').value,
+        freight: parseFloat(document.getElementById('q-freight').value) || 0,
+        items: structuredClone(currentQuoteItems),
+      };
+      return { ...base, ...calcQuoteTotals(base) };
+    }
+
+    function buildDocHTML(title, docNo, dateLabel, dateVal, refLines, party, items, totals, gstEnabled, gstMode, footerNote) {
+      const gstRows = !gstEnabled ? '' : gstMode === 'intra'
+        ? `<div class="flex justify-between"><span>CGST (9%)</span><span>${formatINR(totals.gstTotal / 2)}</span></div>
+           <div class="flex justify-between"><span>SGST (9%)</span><span>${formatINR(totals.gstTotal / 2)}</span></div>`
+        : `<div class="flex justify-between"><span>IGST (18%)</span><span>${formatINR(totals.gstTotal)}</span></div>`;
+
+      return `
+        <div class="print-bg-navy bg-navy text-white px-5 py-4 border-b-4 border-steel flex justify-between items-start gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold tracking-tight">ASHA VENTURES PVT. LTD.</h2>
+            <p class="text-[10px] text-slate-200 mt-0.5">B5/25, Bhumi World Industrial Park, Bhiwandi, Thane Dist., Maharashtra - 421302</p>
+            <p class="text-[10px] text-sky-200 font-semibold mt-0.5">PUF Panel Flashings (PPGI RAL 9002 / SS 304) & Ceiling Suspension</p>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="print-bg-steel bg-steel px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-widest">${title}</span>
+            <div class="text-[11px] font-bold mt-1.5">${esc(docNo)}</div>
+            <div class="text-[10px] text-slate-200">${dateLabel}: ${formatDate(dateVal)}</div>
+            ${refLines.map(l => `<div class="text-[10px] text-slate-200">${esc(l)}</div>`).join('')}
+          </div>
+        </div>
+        <div class="p-5 space-y-4 text-xs">
+          <div class="print-bg-ral bg-ral9002 p-3 rounded-lg border border-slate-200 flex justify-between gap-3">
+            <div>
+              <div class="text-[10px] font-bold uppercase text-steel">Party / Customer</div>
+              <div class="font-bold text-sm text-navy">${esc(party.company)}</div>
+              ${party.contact ? `<div>Attn: ${esc(party.contact)}</div>` : ''}
+              ${party.gstin ? `<div class="font-semibold">GSTIN: ${esc(party.gstin)}</div>` : ''}
+            </div>
+            <div class="text-right">
+              ${party.phone ? `<div>Ph: ${esc(party.phone)}</div>` : ''}
+              ${party.address ? `<div>${esc(party.address)}</div>` : ''}
+            </div>
+          </div>
+
+          <table class="w-full border-collapse border border-slate-300 text-[11px]">
+            <thead>
+              <tr class="print-bg-navy bg-navy text-white uppercase text-[10px]">
+                <th class="py-1.5 px-2 border border-slate-400 w-8 text-center">#</th>
+                <th class="py-1.5 px-2 border border-slate-400 text-left">Description</th>
+                <th class="py-1.5 px-2 border border-slate-400 text-center w-24">Size</th>
+                <th class="py-1.5 px-2 border border-slate-400 text-center w-12">HSN</th>
+                <th class="py-1.5 px-2 border border-slate-400 text-center w-12">Qty</th>
+                <th class="py-1.5 px-2 border border-slate-400 text-right w-16">Rate</th>
+                <th class="py-1.5 px-2 border border-slate-400 text-right w-20">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${items.length === 0 ? `<tr><td colspan="7" class="py-6 text-center text-slate-400 border border-slate-300">No items added</td></tr>` :
+                items.map((i, idx) => `
+                  <tr class="${idx % 2 === 1 ? 'bg-slate-50' : ''}">
+                    <td class="py-1.5 px-2 border border-slate-300 text-center">${idx + 1}</td>
+                    <td class="py-1.5 px-2 border border-slate-300 font-medium text-navy">${esc(i.description)}</td>
+                    <td class="py-1.5 px-2 border border-slate-300 text-center">${esc(i.size)}</td>
+                    <td class="py-1.5 px-2 border border-slate-300 text-center">${esc(i.hsn || '7308')}</td>
+                    <td class="py-1.5 px-2 border border-slate-300 text-center">${i.qty} ${esc(i.unit)}</td>
+                    <td class="py-1.5 px-2 border border-slate-300 text-right">${(i.rate || 0).toFixed(2)}</td>
+                    <td class="py-1.5 px-2 border border-slate-300 text-right font-semibold">${(i.qty * i.rate).toFixed(2)}</td>
+                  </tr>
+                `).join('')}
+            </tbody>
+          </table>
+
+          <div class="flex flex-col sm:flex-row justify-between gap-4">
+            <div class="sm:w-[55%] text-[10px] text-slate-600 leading-relaxed whitespace-pre-line">${esc(footerNote)}</div>
+            <div class="sm:w-[40%] space-y-1 text-[11px]">
+              <div class="flex justify-between"><span>Sub Total</span><span class="font-semibold">${formatINR(totals.subtotal)}</span></div>
+              ${totals.freight > 0 ? `<div class="flex justify-between"><span>Freight / Packing</span><span>${formatINR(totals.freight)}</span></div>` : ''}
+              <div class="flex justify-between border-t border-slate-200 pt-1 font-semibold"><span>Taxable Value</span><span>${formatINR(totals.taxable)}</span></div>
+              ${gstRows}
+              <div class="print-bg-navy bg-navy text-white px-2.5 py-1.5 rounded flex justify-between font-bold text-xs mt-1">
+                <span>Grand Total</span><span>${formatINR(totals.grandTotal)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-5 border-t border-slate-200 flex justify-between items-end text-[10px]">
+            <div class="text-slate-500">Thank you for your business!</div>
+            <div class="text-right">
+              <div class="font-bold text-navy">For ASHA VENTURES PVT. LTD.</div>
+              <div class="h-8"></div>
+              <div class="border-t border-slate-300 pt-0.5 px-3 text-slate-500">Authorized Signatory</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuotePreview() {
+      const q = getCurrentQuoteObject();
+      document.getElementById('quote-live-preview').innerHTML = buildDocHTML(
+        'QUOTATION', q.quoteNo, 'Date', q.date, [`Valid: ${formatDate(q.validUntil)}`],
+        q, q.items, q, q.gstEnabled, q.gstMode,
+        '1. Validity: 15 days from date of issue.\n2. Payment: 50% advance with PO, 50% before dispatch.\n3. Ex-Works Bhiwandi (Bhumi World Industrial Park).'
+      );
+    }
+
+    function saveQuote() {
+      if (currentQuoteItems.length === 0) return showToast('Add at least one item to save quote.');
+      const q = getCurrentQuoteObject();
+      q.id = 'Q-' + Date.now();
+      db.quotes.unshift(q);
+      saveDB();
+      renderAll();
+      showToast(`Quote ${q.quoteNo} saved! Go to Tab 2 to convert to OA.`);
+    }
+
+    function resetQuoteForm() {
+      currentQuoteItems = [];
+      const nextNum = String(db.quotes.length + 1).padStart(3, '0');
+      document.getElementById('q-no').value = `AVQ-2026-${nextNum}`;
+      document.getElementById('q-company').value = '';
+      document.getElementById('q-gstin').value = '';
+      document.getElementById('q-contact').value = '';
+      document.getElementById('q-phone').value = '';
+      document.getElementById('q-address').value = '';
+      document.getElementById('q-freight').value = '0';
+      initQuoteDates();
+      renderQuoteItems();
+      renderQuotePreview();
+    }
+
+    function printCurrentQuote() {
+      const q = getCurrentQuoteObject();
+      openPrintModal('Quotation Print Preview', buildDocHTML(
+        'QUOTATION', q.quoteNo, 'Date', q.date, [`Valid: ${formatDate(q.validUntil)}`],
+        q, q.items, q, q.gstEnabled, q.gstMode,
+        '1. Validity: 15 days from date of issue.\n2. Payment: 50% advance with PO, 50% before dispatch.\n3. Ex-Works Bhiwandi (Bhumi World Industrial Park).'
+      ));
+    }
+
+    function buildWhatsAppQuoteText(q) {
+      let msg = `*QUOTATION - ASHA VENTURES PVT. LTD.*\nQuote: ${q.quoteNo} | Date: ${formatDate(q.date)}\nTo: *${q.company}*\n------------------\n`;
+      q.items.forEach((i, idx) => { msg += `${idx + 1}. ${i.description} (${i.size}): ${i.qty} ${i.unit} x ₹${i.rate} = *${formatINR(i.qty * i.rate)}*\n`; });
+      msg += `------------------\n*GRAND TOTAL: ${formatINR(q.grandTotal)}* (Incl. GST where applicable)\nEx-Works: B5/25, Bhumi World Industrial Park, Bhiwandi - 421302`;
+      return msg;
+    }
+
+    function copyWhatsAppQuote() {
+      const msg = buildWhatsAppQuoteText(getCurrentQuoteObject());
+      const ta = document.createElement('textarea');
+      ta.value = msg;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('WhatsApp quote text copied!');
+    }
+
+    function sendWhatsAppQuote() {
+      const q = getCurrentQuoteObject();
+      const rawPhone = (q.phone || '').replace(/\D/g, '');
+      const phone = rawPhone.length === 10 ? '91' + rawPhone : rawPhone;
+      const text = encodeURIComponent(buildWhatsAppQuoteText(q));
+      const url = phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+      window.open(url, '_blank');
+    }
+
+    // =========================================================================
+    // 5. MODULE 2: ORDER ACCEPTANCE (OA)
+    // =========================================================================
+    function openConvertToOAModal(savedQuoteId = null) {
+      let sourceQuote = savedQuoteId ? db.quotes.find(x => x.id === savedQuoteId) : (currentQuoteItems.length ? getCurrentQuoteObject() : null);
+      if (!sourceQuote) return showToast('Add items to the quote first.');
+      const oaNum = `AVOA-2026-${String(db.oas.length + 1).padStart(3, '0')}`;
+      const defDeliv = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
+
+      openFormModal('Post Order Receipt & Generate OA', `
+        <p class="text-slate-600">Converting Quote <strong>${esc(sourceQuote.quoteNo)}</strong> (${esc(sourceQuote.company)}) worth <strong>${formatINR(sourceQuote.grandTotal)}</strong> into a confirmed Sales Order.</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block font-semibold mb-1">OA Number</label><input id="m-oa-no" value="${oaNum}" class="w-full px-2.5 py-1.5 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Customer PO Number *</label><input id="m-po-no" placeholder="PO/2026/123" class="w-full px-2.5 py-1.5 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">PO Date</label><input id="m-po-date" type="date" value="${todayISO()}" class="w-full px-2.5 py-1.5 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Delivery Commitment Date</label><input id="m-deliv-date" type="date" value="${defDeliv}" class="w-full px-2.5 py-1.5 border rounded-lg" /></div>
+        </div>
+        <div><label class="block font-semibold mb-1">Payment Terms</label><input id="m-pay-terms" value="50% Advance with PO, 50% before dispatch" class="w-full px-2.5 py-1.5 border rounded-lg" /></div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button onclick="closeFormModal()" class="px-3 py-1.5 rounded-lg border text-slate-600">Cancel</button>
+          <button onclick="confirmCreateOA('${savedQuoteId || ''}')" class="px-4 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Generate Order Acceptance</button>
+        </div>
+      `);
+    }
+
+    function confirmCreateOA(savedQuoteId) {
+      const q = savedQuoteId ? db.quotes.find(x => x.id === savedQuoteId) : getCurrentQuoteObject();
+      if (!q) return;
+      const poNo = document.getElementById('m-po-no').value.trim() || 'VERBAL/EMAIL PO';
+      const oa = {
+        id: 'OA-' + Date.now(),
+        oaNo: document.getElementById('m-oa-no').value.trim(),
+        quoteNo: q.quoteNo,
+        date: todayISO(),
+        poNo,
+        poDate: document.getElementById('m-po-date').value,
+        deliveryDate: document.getElementById('m-deliv-date').value,
+        paymentTerms: document.getElementById('m-pay-terms').value,
+        company: q.company,
+        gstin: q.gstin,
+        contact: q.contact,
+        phone: q.phone,
+        address: q.address,
+        gstEnabled: q.gstEnabled,
+        gstMode: q.gstMode,
+        freight: q.freight,
+        items: structuredClone(q.items),
+        subtotal: q.subtotal,
+        taxable: q.taxable,
+        gstTotal: q.gstTotal,
+        grandTotal: q.grandTotal,
+        status: 'Confirmed',
+        bomGenerated: false,
+        invoiced: false,
+      };
+      db.oas.unshift(oa);
+      saveDB();
+      closeFormModal();
+      switchTab('oa');
+      showToast(`Order Acceptance ${oa.oaNo} created!`);
+    }
+
+    function renderOATab() {
+      const sqTbody = document.getElementById('saved-quotes-tbody');
+      const sqEmpty = document.getElementById('saved-quotes-empty');
+      sqEmpty.classList.toggle('hidden', db.quotes.length > 0);
+      sqTbody.innerHTML = db.quotes.map(q => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-4 font-bold text-navy">${esc(q.quoteNo)}</td>
+          <td class="py-2.5 px-3">${formatDate(q.date)}</td>
+          <td class="py-2.5 px-3 font-medium">${esc(q.company)}</td>
+          <td class="py-2.5 px-3 text-center">${q.items.length}</td>
+          <td class="py-2.5 px-3 text-right font-bold">${formatINR(q.grandTotal)}</td>
+          <td class="py-2.5 px-4 text-right">
+            <button onclick="openConvertToOAModal('${q.id}')" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-500">Post Order Receipt</button>
+          </td>
+        </tr>
+      `).join('');
+
+      const oaTbody = document.getElementById('oa-tbody');
+      const oaEmpty = document.getElementById('oa-empty');
+      oaEmpty.classList.toggle('hidden', db.oas.length > 0);
+      oaTbody.innerHTML = db.oas.map(o => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-4 font-bold text-navy">${esc(o.oaNo)}</td>
+          <td class="py-2.5 px-3">${esc(o.poNo)}</td>
+          <td class="py-2.5 px-3 font-medium">${esc(o.company)}</td>
+          <td class="py-2.5 px-3">${formatDate(o.deliveryDate)}</td>
+          <td class="py-2.5 px-3 text-right font-bold">${formatINR(o.grandTotal)}</td>
+          <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">${esc(o.status)}</span></td>
+          <td class="py-2.5 px-4 text-right space-x-1 whitespace-nowrap">
+            <button onclick="printOA('${o.id}')" class="px-2 py-1 rounded bg-slate-100 text-navy text-[11px] font-semibold hover:bg-slate-200">Print OA</button>
+            <button onclick="generateBOMFromOA('${o.id}')" class="px-2 py-1 rounded bg-steel text-white text-[11px] font-semibold hover:bg-navy">${o.bomGenerated ? 'View BOM' : 'Gen BOM'}</button>
+            <button onclick="createInvoiceFromOA('${o.id}')" class="px-2 py-1 rounded bg-navy text-white text-[11px] font-semibold hover:bg-navy-dark">${o.invoiced ? 'Invoiced' : 'Create Inv'}</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function printOA(id) {
+      const o = db.oas.find(x => x.id === id);
+      if (!o) return;
+      openPrintModal(`Order Acceptance ${o.oaNo}`, buildDocHTML(
+        'ORDER ACCEPTANCE', o.oaNo, 'OA Date', o.date,
+        [`Cust PO: ${o.poNo} (${formatDate(o.poDate)})`, `Delivery: ${formatDate(o.deliveryDate)}`],
+        o, o.items, o, o.gstEnabled, o.gstMode,
+        `Payment Terms: ${o.paymentTerms}\nDelivery Commitment: ${formatDate(o.deliveryDate)}\nEx-Works Bhiwandi (Bhumi World Industrial Park).`
+      ));
+    }
+
+    // =========================================================================
+    // 6. MODULE 3: FACTORY BOM
+    // =========================================================================
+    function buildBOMObject(oa) {
+      const map = {};
+      const addMat = (sku, qty) => { map[sku] = (map[sku] || 0) + qty; };
+      oa.items.forEach(it => {
+        const sku = it.matKey || 'PPGI-0.5';
+        const thickMm = sku.includes('2.0') ? 2.0 : sku.includes('1.5') ? 1.5 : sku.includes('1.2') ? 1.2 : 0.5;
+        const devW = (it.devWidthMm || 150) / 1000;
+        const lenM = it.unit === 'RMT' ? it.qty : it.qty * 1.2;
+        const density = sku.startsWith('SS') ? 7930 : 7850;
+        const wtKg = devW * lenM * (thickMm / 1000) * density;
+        addMat(sku, Math.round(wtKg * 10) / 10);
+
+        if (it.isTSusp) {
+          addMat('M10-SET', it.qty * 2);
+          addMat('GI-CLAMP', it.qty * 1);
+          addMat('H-ROD', it.qty * 1);
+          addMat('RIVET-5.5', it.qty * 6);
+        } else if (it.isHatch) {
+          addMat('RIVET-5.5', it.qty * 4);
+        } else {
+          addMat('RIVET-5.5', Math.ceil(it.qty * 2));
+        }
+      });
+
+      return {
+        id: 'BOM-' + Date.now(),
+        bomNo: `AVBOM-${oa.oaNo.replace('AVOA-', '')}`,
+        oaId: oa.id,
+        oaNo: oa.oaNo,
+        company: oa.company,
+        date: todayISO(),
+        deducted: false,
+        materials: Object.entries(map).map(([sku, reqQty]) => ({ sku, reqQty })),
+      };
+    }
+
+    function generateBOMFromOA(oaId) {
+      const oa = db.oas.find(x => x.id === oaId);
+      if (!oa) return;
+      const existing = db.boms.find(b => b.oaId === oaId);
+      if (!existing) {
+        db.boms.unshift(buildBOMObject(oa));
+        oa.bomGenerated = true;
+        oa.status = 'In Production';
+        saveDB();
+        showToast(`Factory BOM generated for ${oa.oaNo}!`);
+      }
+      switchTab('bom');
+    }
+
+    function deductBOMFromInventory(bomId) {
+      const bom = db.boms.find(b => b.id === bomId);
+      if (!bom || bom.deducted) return;
+      bom.materials.forEach(m => {
+        const inv = db.inventory.find(i => i.sku === m.sku);
+        if (inv) {
+          inv.stock = Math.max(0, Math.round((inv.stock - m.reqQty) * 10) / 10);
+          db.stockLogs.unshift({ date: todayISO(), sku: m.sku, type: 'OUT (BOM)', qty: m.reqQty, note: `Issued for ${bom.bomNo}` });
+        }
+      });
+      bom.deducted = true;
+      saveDB();
+      renderAll();
+      showToast(`Materials deducted from inventory for ${bom.bomNo}!`);
+    }
+
+    function createShortfallPO(sku, shortfallQty) {
+      const inv = db.inventory.find(i => i.sku === sku);
+      const qty = Math.ceil(shortfallQty);
+      openCreatePOModal(sku, qty, inv ? inv.rate : 100);
+    }
+
+    function renderBOMTab() {
+      const list = document.getElementById('bom-list');
+      const empty = document.getElementById('bom-empty');
+      empty.classList.toggle('hidden', db.boms.length > 0);
+      list.innerHTML = db.boms.map(bom => `
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-navy text-xs">${esc(bom.bomNo)}</span>
+              <span class="text-slate-500 text-xs ml-2">OA: ${esc(bom.oaNo)} | ${esc(bom.company)}</span>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="printBOM('${bom.id}')" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-white border border-slate-300 text-navy">Print Job Card</button>
+              <button onclick="deductBOMFromInventory('${bom.id}')" ${bom.deducted ? 'disabled' : ''}
+                class="px-2.5 py-1 rounded text-[11px] font-bold ${bom.deducted ? 'bg-slate-200 text-slate-500' : 'bg-steel text-white hover:bg-navy'}">
+                ${bom.deducted ? 'Issued to Factory' : 'Deduct from Inventory'}
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-white text-[10px] uppercase text-slate-500 border-b">
+                  <th class="py-2 px-4">SKU</th>
+                  <th class="py-2 px-3">Material</th>
+                  <th class="py-2 px-3 text-right">Required</th>
+                  <th class="py-2 px-3 text-right">In Stock</th>
+                  <th class="py-2 px-3 text-center">Status</th>
+                  <th class="py-2 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${bom.materials.map(m => {
+                  const inv = db.inventory.find(i => i.sku === m.sku) || { name: m.sku, stock: 0, unit: 'kg' };
+                  const short = Math.max(0, Math.round((m.reqQty - inv.stock) * 10) / 10);
+                  return `
+                    <tr>
+                      <td class="py-2 px-4 font-semibold">${esc(m.sku)}</td>
+                      <td class="py-2 px-3">${esc(inv.name)}</td>
+                      <td class="py-2 px-3 text-right font-bold">${m.reqQty} ${inv.unit}</td>
+                      <td class="py-2 px-3 text-right">${inv.stock} ${inv.unit}</td>
+                      <td class="py-2 px-3 text-center">
+                        ${short > 0
+                          ? `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-bold">Shortfall: ${short}</span>`
+                          : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">OK</span>`}
+                      </td>
+                      <td class="py-2 px-4 text-right">
+                        ${short > 0 ? `<button onclick="createShortfallPO('${m.sku}', ${short})" class="px-2 py-0.5 rounded bg-amber-500 text-navy text-[10px] font-bold">Order Shortfall</button>` : '-'}
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function printBOM(id) {
+      const b = db.boms.find(x => x.id === id);
+      if (!b) return;
+      openPrintModal(`Factory Job Card ${b.bomNo}`, `
+        <div class="print-bg-navy bg-navy text-white px-5 py-4 border-b-4 border-steel flex justify-between">
+          <div><h2 class="text-lg font-extrabold">ASHA VENTURES PVT. LTD.</h2><p class="text-[11px] text-slate-200">Factory Job Card & BOM — Amada AE 2510NT / RG M2 1003</p></div>
+          <div class="text-right text-xs"><div class="font-bold">${esc(b.bomNo)}</div><div>OA: ${esc(b.oaNo)}</div></div>
+        </div>
+        <div class="p-5 text-xs space-y-3">
+          <div class="font-bold text-navy">Customer: ${esc(b.company)} | Date: ${formatDate(b.date)}</div>
+          <table class="w-full border-collapse border border-slate-300">
+            <thead><tr class="bg-slate-100"><th class="p-2 border text-left">SKU</th><th class="p-2 border text-left">Material</th><th class="p-2 border text-right">Required Qty</th></tr></thead>
+            <tbody>
+              ${b.materials.map(m => {
+                const inv = db.inventory.find(i => i.sku === m.sku) || { name: m.sku, unit: 'kg' };
+                return `<tr><td class="p-2 border font-semibold">${esc(m.sku)}</td><td class="p-2 border">${esc(inv.name)}</td><td class="p-2 border text-right font-bold">${m.reqQty} ${inv.unit}</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 7. MODULE 4: INVENTORY
+    // =========================================================================
+    function renderInventoryTab() {
+      document.getElementById('inventory-tbody').innerHTML = db.inventory.map(i => {
+        const low = i.stock <= i.reorder;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-4 font-bold text-navy font-mono">${esc(i.sku)}</td>
+            <td class="py-2 px-3">${esc(i.name)}</td>
+            <td class="py-2 px-3 text-right font-bold ${low ? 'text-red-600' : 'text-navy'}">${i.stock}</td>
+            <td class="py-2 px-3 text-right text-slate-500">${i.reorder}</td>
+            <td class="py-2 px-3 text-center">${i.unit}</td>
+            <td class="py-2 px-3 text-right">₹${i.rate}</td>
+            <td class="py-2 px-3 text-center">${low ? '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-bold">LOW STOCK</span>' : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">OK</span>'}</td>
+            <td class="py-2 px-4 text-right whitespace-nowrap space-x-2">
+              <button onclick="openSingleQRModal('${esc(i.sku)}')" class="text-navy font-semibold hover:underline">QR</button>
+              <button onclick="openStockAdjustModal('${esc(i.sku)}')" class="text-steel font-semibold hover:underline">Adjust</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openAddVendorModal() {
+      openFormModal('Add Vendor', `
+        <div><label class="block font-semibold mb-1">Vendor Name *</label><input id="m-v-name" class="w-full px-2.5 py-1.5 border rounded-lg" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block font-semibold mb-1">GSTIN</label><input id="m-v-gstin" class="w-full px-2.5 py-1.5 border rounded-lg uppercase" /></div>
+          <div><label class="block font-semibold mb-1">Phone</label><input id="m-v-phone" class="w-full px-2.5 py-1.5 border rounded-lg" /></div>
+        </div>
+        <div><label class="block font-semibold mb-1">Material Supplied</label><input id="m-v-mat" placeholder="e.g. PPGI Coils, Fasteners" class="w-full px-2.5 py-1.5 border rounded-lg" /></div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button onclick="closeFormModal()" class="px-3 py-1.5 rounded-lg border">Cancel</button>
+          <button onclick="confirmAddVendor()" class="px-4 py-1.5 rounded-lg bg-steel text-white font-bold">Save Vendor</button>
+        </div>
+      `);
+    }
+
+    function confirmAddVendor() {
+      const name = document.getElementById('m-v-name').value.trim();
+      if (!name) return;
+      db.vendors.push({ id: 'v-' + Date.now(), name, gstin: document.getElementById('m-v-gstin').value.trim().toUpperCase(), phone: document.getElementById('m-v-phone').value.trim(), material: document.getElementById('m-v-mat').value.trim() });
+      saveDB(); closeFormModal(); renderAll(); showToast('Vendor added!');
+    }
+
+    function openCreatePOModal(sku = '', qty = 100, rate = 92) {
+      const poNo = `AVPO-2026-${String(db.pos.length + 1).padStart(3, '0')}`;
+      openFormModal('Create Vendor Purchase Order (PO)', `
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block font-semibold mb-1">PO Number</label><input id="m-vpo-no" value="${poNo}" class="w-full px-2.5 py-1.5 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Vendor</label>
+            <select id="m-vpo-vendor" class="w-full px-2.5 py-1.5 border rounded-lg bg-white">
+              ${db.vendors.map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div><label class="block font-semibold mb-1">Raw Material SKU</label>
+          <select id="m-vpo-sku" class="w-full px-2.5 py-1.5 border rounded-lg bg-white">
+            ${db.inventory.map(i => `<option value="${i.sku}" ${i.sku === sku ? 'selected' : ''}>${i.sku} - ${i.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block font-semibold mb-1">Order Qty</label><input id="m-vpo-qty" type="number" value="${qty}" class="w-full px-2.5 py-1.5 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Rate (₹)</label><input id="m-vpo-rate" type="number" value="${rate}" class="w-full px-2.5 py-1.5 border rounded-lg" /></div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button onclick="closeFormModal()" class="px-3 py-1.5 rounded-lg border">Cancel</button>
+          <button onclick="confirmCreatePO()" class="px-4 py-1.5 rounded-lg bg-navy text-white font-bold">Issue PO</button>
+        </div>
+      `);
+    }
+
+    function confirmCreatePO() {
+      const poNo = document.getElementById('m-vpo-no').value.trim();
+      const vId = document.getElementById('m-vpo-vendor').value;
+      const v = db.vendors.find(x => x.id === vId);
+      const sku = document.getElementById('m-vpo-sku').value;
+      const inv = db.inventory.find(i => i.sku === sku);
+      const qty = parseFloat(document.getElementById('m-vpo-qty').value) || 0;
+      const rate = parseFloat(document.getElementById('m-vpo-rate').value) || 0;
+      db.pos.unshift({ id: 'PO-' + Date.now(), poNo, date: todayISO(), vendorId: vId, vendorName: v ? v.name : 'Vendor', itemsDesc: `${inv ? inv.name : sku} (${qty} ${inv ? inv.unit : ''})`, sku, qty, rate, total: qty * rate, status: 'Pending GRN', paid: 0 });
+      saveDB(); closeFormModal(); switchTab('vendors'); showToast(`Vendor PO ${poNo} created!`);
+    }
+
+    function receiveGRN(poId) {
+      const po = db.pos.find(p => p.id === poId);
+      if (!po || po.status === 'Received') return;
+      const inv = db.inventory.find(i => i.sku === po.sku);
+      if (inv) {
+        inv.stock = Math.round((inv.stock + po.qty) * 10) / 10;
+        db.stockLogs.unshift({ date: todayISO(), sku: po.sku, type: 'IN (GRN)', qty: po.qty, note: `Received against ${po.poNo}` });
+      }
+      po.status = 'Received';
+      saveDB(); renderAll(); showToast(`GRN received! Inventory updated for ${po.sku}.`);
+    }
+
+    // =========================================================================
+    // 9. MODULE 6: BILLING (TAX INVOICES)
+    // =========================================================================
+    function createInvoiceFromOA(oaId) {
+      const oa = db.oas.find(x => x.id === oaId);
+      if (!oa) return;
+      if (oa.invoiced) return switchTab('billing');
+      const invNo = `AVINV-2026-${String(db.invoices.length + 1).padStart(3, '0')}`;
+      const inv = {
+        id: 'INV-' + Date.now(),
+        invNo,
+        date: todayISO(),
+        oaNo: oa.oaNo,
+        poNo: oa.poNo,
+        company: oa.company,
+        gstin: oa.gstin,
+        address: oa.address,
+        items: structuredClone(oa.items),
+        gstEnabled: oa.gstEnabled,
+        gstMode: oa.gstMode,
+        freight: oa.freight,
+        subtotal: oa.subtotal,
+        taxable: oa.taxable,
+        gstTotal: oa.gstTotal,
+        grandTotal: oa.grandTotal,
+        paid: 0,
+      };
+      db.invoices.unshift(inv);
+      oa.invoiced = true;
+      oa.status = 'Billed';
+      saveDB();
+      switchTab('billing');
+      showToast(`Tax Invoice ${invNo} generated!`);
+    }
+
+    function renderBillingTab() {
+      const empty = document.getElementById('invoice-empty');
+      empty.classList.toggle('hidden', db.invoices.length > 0);
+      document.getElementById('invoice-tbody').innerHTML = db.invoices.map(inv => {
+        const bal = Math.max(0, inv.grandTotal - inv.paid);
+        const st = bal <= 0.5 ? 'Paid' : inv.paid > 0 ? 'Partial' : 'Unpaid';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 font-bold text-navy">${esc(inv.invNo)}</td>
+            <td class="py-2.5 px-3">${formatDate(inv.date)}</td>
+            <td class="py-2.5 px-3">${esc(inv.oaNo)} / ${esc(inv.poNo)}</td>
+            <td class="py-2.5 px-3 font-medium">${esc(inv.company)}</td>
+            <td class="py-2.5 px-3 text-right font-bold">${formatINR(inv.grandTotal)}</td>
+            <td class="py-2.5 px-3 text-right text-emerald-700">${formatINR(inv.paid)}</td>
+            <td class="py-2.5 px-3 text-right font-bold ${bal > 0.5 ? 'text-red-600' : 'text-slate-400'}">${formatINR(bal)}</td>
+            <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st === 'Paid' ? 'bg-emerald-100 text-emerald-700' : st === 'Partial' ? 'bg-blue-100 text-blue-700' : 'bg-red-100 text-red-700'}">${st}</span></td>
+            <td class="py-2.5 px-4 text-right whitespace-nowrap space-x-1">
+              <button onclick="printInvoice('${inv.id}')" class="px-2 py-1 rounded bg-slate-100 text-navy text-[10px] font-semibold">Print</button>
+              ${bal > 0.5 ? `<button onclick="openRecordPaymentModal('customer', '${inv.id}')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold">Receive</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function printInvoice(id) {
+      const inv = db.invoices.find(x => x.id === id);
+      if (!inv) return;
+      openPrintModal(`Tax Invoice ${inv.invNo}`, buildDocHTML(
+        'TAX INVOICE', inv.invNo, 'Inv Date', inv.date,
+        [`OA: ${inv.oaNo}`, `Cust PO: ${inv.poNo}`],
+        inv, inv.items, inv, inv.gstEnabled, inv.gstMode,
+        'Bank: Asha Ventures Pvt. Ltd. | Subject to Thane Jurisdiction.\nPlease quote Invoice No. during NEFT/RTGS transfer.'
+      ));
+    }
+
+    // =========================================================================
+    // 10. MODULE 7: PAYMENTS & RECEIPTS
+    // =========================================================================
+    function switchPayTab(tab) {
+      activePayTab = tab;
+      document.getElementById('pay-panel-customer').classList.toggle('hidden', tab !== 'customer');
+      document.getElementById('pay-panel-vendor').classList.toggle('hidden', tab !== 'vendor');
+      document.getElementById('pay-tab-cust').className = tab === 'customer' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-navy text-white transition' : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200 transition';
+      document.getElementById('pay-tab-vend').className = tab === 'vendor' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-navy text-white transition' : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200 transition';
+    }
+
+    function renderPaymentsTab() {
+      const cEmpty = document.getElementById('cust-pay-empty');
+      cEmpty.classList.toggle('hidden', db.customerPayments.length > 0);
+      document.getElementById('cust-pay-tbody').innerHTML = db.customerPayments.map(p => `
+        <tr><td class="py-2 px-4">${formatDate(p.date)}</td><td class="py-2 px-3 font-bold">${esc(p.invNo)}</td><td class="py-2 px-3">${esc(p.company)}</td><td class="py-2 px-3">${esc(p.mode)}</td><td class="py-2 px-3">${esc(p.ref)}</td><td class="py-2 px-3">${esc(p.notes)}</td><td class="py-2 px-4 text-right font-bold text-emerald-700">${formatINR(p.amount)}</td></tr>
+      `).join('');
+
+      const vEmpty = document.getElementById('vend-pay-empty');
+      vEmpty.classList.toggle('hidden', db.vendorPayments.length > 0);
+      document.getElementById('vend-pay-tbody').innerHTML = db.vendorPayments.map(p => `
+        <tr><td class="py-2 px-4">${formatDate(p.date)}</td><td class="py-2 px-3 font-bold">${esc(p.poNo)}</td><td class="py-2 px-3">${esc(p.vendorName)}</td><td class="py-2 px-3">${esc(p.mode)}</td><td class="py-2 px-3">${esc(p.ref)}</td><td class="py-2 px-3">${esc(p.notes)}</td><td class="py-2 px-4 text-right font-bold text-amber-700">${formatINR(p.amount)}</td></tr>
+      `).join('');
+    }
+
+    function openRecordPaymentModal(type = activePayTab, refId = '') {
+      const isCust = type === 'customer';
+      const options = isCust
+        ? db.invoices.map(i => `<option value="${i.id}" ${i.id === refId ? 'selected' : ''}>${i.invNo} - ${esc(i.company)} (Bal: ${formatINR(i.grandTotal - i.paid)})</option>`).join('')
+        : db.pos.map(p => `<option value="${p.id}" ${p.id === refId ? 'selected' : ''}>${p.poNo} - ${esc(p.vendorName)} (Bal: ${formatINR(p.total - p.paid)})</option>`).join('');
+
+      if (!options) return showToast(isCust ? 'No invoices available.' : 'No vendor POs available.');
+
+      openFormModal(isCust ? 'Record Customer Payment Receipt' : 'Record Vendor Payment', `
+        <div><label class="block font-semibold mb-1">${isCust ? 'Select Tax Invoice' : 'Select Vendor PO'}</label>
+          <select id="m-pay-ref" class="w-full px-2.5 py-1.5 border rounded-lg bg-white">${options}</select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block font-semibold mb-1">Date</label><input id="m-pay-date" type="date" value="${todayISO()}" class="w-full px-2.5 py-1.5 border rounded-lg" /></div>
+          <div><label class="block font-semibold mb-1">Amount (₹)</label><input id="m-pay-amt" type="number" min="1" step="0.01" class="w-full px-2.5 py-1.5 border rounded-lg" /></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block font-semibold mb-1">Mode</label>
+            <select id="m-pay-mode" class="w-full px-2.5 py-1.5 border rounded-lg bg-white"><option>NEFT</option><option>RTGS</option><option>UPI</option><option>Cheque</option></select>
+          </div>
+          <div><label class="block font-semibold mb-1">Ref / UTR No</label><input id="m-pay-utr" placeholder="UTR / Chq No" class="w-full px-2.5 py-1.5 border rounded-lg" /></div>
+        </div>
+        <div><label class="block font-semibold mb-1">Notes</label><input id="m-pay-notes" placeholder="Advance / Balance settlement" class="w-full px-2.5 py-1.5 border rounded-lg" /></div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button onclick="closeFormModal()" class="px-3 py-1.5 rounded-lg border">Cancel</button>
+          <button onclick="confirmRecordPayment('${type}')" class="px-4 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Save Payment</button>
+        </div>
+      `);
+    }
+
+    function confirmRecordPayment(type) {
+      const refId = document.getElementById('m-pay-ref').value;
+      const date = document.getElementById('m-pay-date').value;
+      const amount = parseFloat(document.getElementById('m-pay-amt').value) || 0;
+      const mode = document.getElementById('m-pay-mode').value;
+      const ref = document.getElementById('m-pay-utr').value.trim();
+      const notes = document.getElementById('m-pay-notes').value.trim();
+      if (amount <= 0) return showToast('Enter a valid amount.');
+
+      if (type === 'customer') {
+        const inv = db.invoices.find(i => i.id === refId);
+        if (!inv) return;
+        inv.paid += amount;
+        db.customerPayments.unshift({ id: 'CP-' + Date.now(), date, invId: inv.id, invNo: inv.invNo, company: inv.company, mode, ref, notes, amount });
+      } else {
+        const po = db.pos.find(p => p.id === refId);
+        if (!po) return;
+        po.paid += amount;
+        db.vendorPayments.unshift({ id: 'VP-' + Date.now(), date, poId: po.id, poNo: po.poNo, vendorName: po.vendorName, mode, ref, notes, amount });
+      }
+      saveDB(); closeFormModal(); renderAll(); showToast('Payment recorded!');
+    }
+
+    // =========================================================================
+    // 11. MODALS & BOOTSTRAP
+    // =========================================================================
+    function openFormModal(title, html) {
+      document.getElementById('form-modal-title').textContent = title;
+      document.getElementById('form-modal-body').innerHTML = html;
+      const ov = document.getElementById('form-modal-overlay');
+      ov.classList.remove('hidden'); ov.classList.add('flex');
+    }
+    function closeFormModal() {
+      const ov = document.getElementById('form-modal-overlay');
+      ov.classList.add('hidden'); ov.classList.remove('flex');
+    }
+
+    function openPrintModal(label, html) {
+      document.getElementById('print-modal-label').textContent = label;
+      document.getElementById('print-modal-content').innerHTML = html;
+      document.getElementById('print-modal-overlay').classList.remove('hidden');
+    }
+    function closePrintModal() {
+      document.getElementById('print-modal-overlay').classList.add('hidden');
+    }
+
+    function renderAll() {
+      renderOATab();
+      renderBOMTab();
+      renderInventoryTab();
+      renderQRLabelsTab();
+      renderVendorsTab();
+      renderBillingTab();
+      renderPaymentsTab();
+      updateKPIs();
+    }
+
+    // =========================================================================
+    // 12. QR CODE GENERATION, PRINTABLE STICKERS & MOBILE CAMERA SCANNER
+    // =========================================================================
+    let html5QrCodeInstance = null;
+
+    function getAllQRItems() {
+      const prodItems = PRODUCT_CATALOG.map(p => ({
+        partNo: p.partNo,
+        name: p.name,
+        size: p.size,
+        material: p.category,
+        price: p.price,
+        unit: p.unit,
+        kind: 'product',
+        refId: p.id,
+        matKey: p.matKey,
+      }));
+      const invItems = db.inventory.map(i => ({
+        partNo: i.sku,
+        name: i.name,
+        size: 'Raw Material',
+        material: i.sku,
+        price: i.rate,
+        unit: i.unit,
+        stock: i.stock,
+        kind: 'inventory',
+        refId: i.sku,
+        matKey: i.sku,
+      }));
+      return [...prodItems, ...invItems];
+    }
+
+    function renderQRLabelsTab() {
+      const grid = document.getElementById('qr-labels-grid');
+      if (!grid) return;
+      const filter = document.getElementById('qr-filter-group')?.value || 'all';
+      const items = getAllQRItems().filter(x => filter === 'all' || (filter === 'products' ? x.kind === 'product' : x.kind === 'inventory'));
+
+      grid.innerHTML = items.map((item, idx) => `
+        <div class="qr-sticker-card border border-slate-200 rounded-xl p-3 bg-white flex flex-col items-center text-center shadow-xs">
+          <div class="text-[9px] font-extrabold uppercase tracking-wider text-navy border-b border-slate-200 w-full pb-1 mb-2">ASHA VENTURES PVT. LTD.</div>
+          <div id="qr-box-${idx}" class="p-1.5 bg-white rounded border border-slate-100 mb-2"></div>
+          <div class="font-mono text-xs font-extrabold text-steel">${esc(item.partNo)}</div>
+          <div class="text-[11px] font-bold text-navy leading-tight mt-0.5">${esc(item.name)}</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">${esc(item.size)} · ${esc(item.material)}</div>
+          <button onclick="openPartQuickActionCard('${esc(item.partNo)}')" class="no-print mt-2 w-full py-1.5 rounded-lg bg-slate-100 hover:bg-steel hover:text-white text-[10px] font-bold text-navy transition">Quick Actions</button>
+        </div>
+      `).join('');
+
+      if (typeof QRCode !== 'undefined') {
+        items.forEach((item, idx) => {
+          const el = document.getElementById(`qr-box-${idx}`);
+          if (el) {
+            el.innerHTML = '';
+            new QRCode(el, {
+              text: `AVPL:${item.partNo}`,
+              width: 96,
+              height: 96,
+              colorDark: '#0f2942',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.M,
+            });
+          }
+        });
+      }
+    }
+
+    function openSingleQRModal(partNo) {
+      const item = getAllQRItems().find(x => x.partNo.toUpperCase() === String(partNo).toUpperCase());
+      if (!item) return showToast('Part number not found.');
+      openFormModal(`QR Label — ${item.partNo}`, `
+        <div class="flex flex-col items-center text-center p-2 space-y-2">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-navy">ASHA VENTURES PVT. LTD.</div>
+          <div id="single-qr-target" class="p-3 bg-white border-2 border-slate-200 rounded-xl"></div>
+          <div class="font-mono text-sm font-extrabold text-steel">${esc(item.partNo)}</div>
+          <div class="text-xs font-bold text-navy">${esc(item.name)}</div>
+          <div class="text-[11px] text-slate-500">${esc(item.size)} · ${esc(item.material)}</div>
+          <div class="flex gap-2 w-full pt-2">
+            <button onclick="closeFormModal(); openPartQuickActionCard('${esc(item.partNo)}')" class="flex-1 py-2 rounded-lg bg-steel text-white text-xs font-bold">Quick Actions</button>
+            <button onclick="closeFormModal()" class="flex-1 py-2 rounded-lg border text-slate-600 text-xs font-bold">Close</button>
+          </div>
+        </div>
+      `);
+      setTimeout(() => {
+        const el = document.getElementById('single-qr-target');
+        if (el && typeof QRCode !== 'undefined') {
+          el.innerHTML = '';
+          new QRCode(el, { text: `AVPL:${item.partNo}`, width: 160, height: 160, colorDark: '#0f2942', colorLight: '#ffffff' });
+        }
+      }, 50);
+    }
+
+    function printQRStickerSheet() {
+      const filter = document.getElementById('qr-filter-group')?.value || 'all';
+      const items = getAllQRItems().filter(x => filter === 'all' || (filter === 'products' ? x.kind === 'product' : x.kind === 'inventory'));
+      const html = `
+        <div class="p-4">
+          <div class="text-center mb-3 pb-2 border-b border-slate-300">
+            <h2 class="text-base font-extrabold text-navy">ASHA VENTURES PVT. LTD. — PRINTABLE QR STICKER SHEET</h2>
+            <p class="text-[10px] text-slate-500">B5/25, Bhumi World Industrial Park, Bhiwandi, Thane Dist., Maharashtra - 421302</p>
+          </div>
+          <div class="qr-sticker-grid grid grid-cols-3 gap-3">
+            ${items.map((item, idx) => `
+              <div class="qr-sticker-card border border-dashed border-slate-400 rounded-lg p-2.5 flex flex-col items-center text-center bg-white">
+                <div class="text-[8px] font-extrabold uppercase tracking-wider text-navy mb-1">ASHA VENTURES PVT. LTD.</div>
+                <div id="print-qr-${idx}" class="mb-1"></div>
+                <div class="font-mono text-[11px] font-extrabold text-steel">${esc(item.partNo)}</div>
+                <div class="text-[10px] font-bold text-navy leading-tight">${esc(item.name)}</div>
+                <div class="text-[9px] text-slate-500">${esc(item.size)} · ${esc(item.material)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      openPrintModal('A4 Printable QR Sticker Sheet', html);
+      setTimeout(() => {
+        if (typeof QRCode !== 'undefined') {
+          items.forEach((item, idx) => {
+            const el = document.getElementById(`print-qr-${idx}`);
+            if (el) {
+              el.innerHTML = '';
+              new QRCode(el, { text: `AVPL:${item.partNo}`, width: 84, height: 84, colorDark: '#0f2942', colorLight: '#ffffff' });
+            }
+          });
+        }
+      }, 100);
+    }
+
+    function openQRScannerModal() {
+      const ov = document.getElementById('qr-scanner-overlay');
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+      document.getElementById('qr-scan-status').textContent = 'Starting rear camera...';
+      document.getElementById('qr-manual-input').value = '';
+
+      if (typeof Html5Qrcode === 'undefined') {
+        document.getElementById('qr-scan-status').textContent = 'Camera scanner library unavailable offline. Use manual Part No. lookup below.';
+        return;
+      }
+      try {
+        html5QrCodeInstance = new Html5Qrcode('qr-reader');
+        html5QrCodeInstance.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          (decodedText) => {
+            closeQRScannerModal();
+            const cleaned = decodedText.replace(/^AVPL:/i, '').trim();
+            openPartQuickActionCard(cleaned);
+          },
+          () => {}
+        ).catch(() => {
+          document.getElementById('qr-scan-status').textContent = 'Camera permission denied or unavailable. Enter Part No. manually below.';
+        });
+      } catch (e) {
+        document.getElementById('qr-scan-status').textContent = 'Unable to access camera. Enter Part No. manually below.';
+      }
+    }
+
+    function closeQRScannerModal() {
+      const ov = document.getElementById('qr-scanner-overlay');
+      ov.classList.add('hidden');
+      ov.classList.remove('flex');
+      if (html5QrCodeInstance) {
+        html5QrCodeInstance.stop().then(() => {
+          html5QrCodeInstance.clear();
+          html5QrCodeInstance = null;
+        }).catch(() => {
+          html5QrCodeInstance = null;
+        });
+      }
+    }
+
+    function handleManualQRLookup() {
+      const val = document.getElementById('qr-manual-input').value.replace(/^AVPL:/i, '').trim();
+      if (!val) return showToast('Enter a Part No. or SKU.');
+      closeQRScannerModal();
+      openPartQuickActionCard(val);
+    }
+
+    function openPartQuickActionCard(partNo) {
+      const item = getAllQRItems().find(x => x.partNo.toUpperCase() === String(partNo).toUpperCase());
+      if (!item) return showToast(`Part "${partNo}" not found in catalog or inventory.`);
+      const invRec = db.inventory.find(i => i.sku === item.matKey || i.sku === item.partNo);
+      const stockTxt = invRec ? `${invRec.stock} ${invRec.unit}` : 'N/A';
+
+      openFormModal(`Scanned Part: ${item.partNo}`, `
+        <div class="space-y-3">
+          <div class="bg-ral9002 rounded-xl p-3 border border-slate-200">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-mono text-xs font-extrabold text-steel">${esc(item.partNo)}</div>
+                <div class="text-sm font-extrabold text-navy mt-0.5">${esc(item.name)}</div>
+                <div class="text-xs text-slate-600 mt-0.5">${esc(item.size)} · ${esc(item.material)}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] uppercase font-bold text-slate-500">Rate</div>
+                <div class="text-sm font-extrabold text-navy">₹${item.price}/${item.unit}</div>
+              </div>
+            </div>
+            <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
+              <span class="text-slate-600 font-semibold">Current Stock (${esc(item.matKey)}):</span>
+              <span class="font-extrabold text-navy">${stockTxt}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button onclick="closeFormModal(); openStockAdjustModal('${esc(item.matKey)}');" class="touch-btn py-2.5 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 transition">+ Add to Stock (IN)</button>
+            <button onclick="closeFormModal(); openStockAdjustModal('${esc(item.matKey)}');" class="touch-btn py-2.5 px-3 rounded-xl bg-amber-500 text-navy text-xs font-bold hover:bg-amber-400 transition">- Issue to Factory (OUT)</button>
+            ${item.kind === 'product'
+              ? `<button onclick="addProductToQuote('${esc(item.refId)}'); closeFormModal(); switchTab('sales'); showToast('Added ${esc(item.partNo)} to Quote!');" class="touch-btn py-2.5 px-3 rounded-xl bg-steel text-white text-xs font-bold hover:bg-navy transition">+ Add to Active Quote</button>`
+              : `<button onclick="closeFormModal(); switchTab('inventory');" class="touch-btn py-2.5 px-3 rounded-xl bg-steel text-white text-xs font-bold hover:bg-navy transition">View in Inventory</button>`}
+            <button onclick="closeFormModal(); switchTab('qrlabels');" class="touch-btn py-2.5 px-3 rounded-xl bg-slate-100 text-navy text-xs font-bold hover:bg-slate-200 transition">View Full Details</button>
+          </div>
+        </div>
+      `);
+    }
+
+    // Inline PWA Manifest Generator (allows "Add to Home Screen" installability)
+    function initPWAManifest() {
+      try {
+        const manifest = {
+          name: 'ASHA VENTURES PVT. LTD. ERP',
+          short_name: 'ASHA ERP',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0f2942',
+          theme_color: '#0f2942',
+          description: 'Mobile-first ERP, Quote Generator, BOM, Inventory & QR Scanner for Asha Ventures Pvt. Ltd.',
+          icons: [{
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230f2942'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Inter,Arial,sans-serif' font-size='84' font-weight='800'%3EAV%3C/text%3E%3C/svg%3E",
+            sizes: '192x192',
+            type: 'image/svg+xml',
+          }],
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const link = document.getElementById('pwa-manifest-link');
+        if (link) link.href = URL.createObjectURL(blob);
+      } catch (e) {}
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPWAManifest();
+      initQuoteDates();
+      renderCatTabs();
+      renderCatalog();
+      renderQuoteItems();
+      renderQuotePreview();
+      renderAll();
+    });
+  </script>
+
+  <!-- OPTIONAL REAL-TIME CLOUD SYNC MODULE (Firebase Firestore) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          setSyncStatus('local', 'Local Mode');
+          return;
+        }
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const firestore = getFirestore(app);
+
+        // Rule 3: Authenticate before any Firestore operation
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        if (!auth.currentUser) return;
+
+        // Rule 1: Strict public/shared path for team ERP data
+        const stateRef = doc(firestore, 'artifacts', appId, 'public', 'data', 'erp_state', 'main');
+
+        // Hook saveDB() to push live updates to the cloud
+        window.cloudSyncSave = async (stateObj) => {
+          try {
+            if (!auth.currentUser) return;
+            await setDoc(stateRef, { payload: JSON.stringify(stateObj), updatedAt: Date.now() });
+          } catch (err) {
+            console.warn('Cloud save failed:', err);
+          }
+        };
+
+        // Listen for real-time updates from any team device
+        onSnapshot(
+          stateRef,
+          (snap) => {
+            setSyncStatus('cloud', 'Cloud Sync Live');
+            if (snap.exists() && snap.data()?.payload) {
+              try {
+                const remote = JSON.parse(snap.data().payload);
+                if (remote && typeof remote === 'object') {
+                  db = { ...db, ...remote };
+                  renderAll();
+                }
+              } catch (parseErr) {
+                console.warn('Failed to parse remote ERP state:', parseErr);
+              }
+            }
+          },
+          (err) => {
+            console.warn('Cloud listener error:', err);
+            setSyncStatus('local', 'Local Mode');
+          }
+        );
+      } catch (err) {
+        setSyncStatus('local', 'Local Mode');
+      }
+    }
+
+    initCloudSync();
+  </script>
+</body>
+</html>
